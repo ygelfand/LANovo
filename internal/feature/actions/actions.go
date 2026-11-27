@@ -13,10 +13,12 @@ import (
 	"github.com/ygelfand/LANovo/internal/board"
 	"github.com/ygelfand/LANovo/internal/component"
 	"github.com/ygelfand/LANovo/internal/config"
+	"github.com/ygelfand/LANovo/internal/feature/activity"
 	"github.com/ygelfand/LANovo/internal/feature/alarm"
 	"github.com/ygelfand/LANovo/internal/feature/broadcast"
 	"github.com/ygelfand/LANovo/internal/feature/call"
 	"github.com/ygelfand/LANovo/internal/feature/discovery"
+	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
 	"github.com/ygelfand/LANovo/internal/feature/recipes"
 	"github.com/ygelfand/LANovo/internal/feature/states"
 	"github.com/ygelfand/LANovo/internal/feature/tv"
@@ -31,12 +33,14 @@ var get = sync.OnceValue(func() *Actions {
 	a.reg.Add(call.Get().Action(discovery.Get().Peers, board.Current().CameraWidth > 0))
 	a.reg.Add(broadcast.Get().Action())
 	a.reg.Add(alarm.Get().VoiceAction())
+	a.reg.Add(activity.Get().VoiceAction())
 	a.reg.Add(tv.Get().VoiceAction())
 	a.reg.Add(recipes.Get().VoiceAction())
 	for _, action := range call.Get().ControlActions() {
 		a.reg.Add(action)
 	}
 	component.Subscribed.Listen(func(struct{}) { a.Declare() })
+	homeassistant.Get().Linked.Listen(func(struct{}) { a.Declare() })
 	states.Get().Follow(sharedha.VersionEntity, "").Reported.Listen(func(string) { a.Declare() })
 	return a
 })
@@ -49,7 +53,7 @@ func (a *Actions) Declare() {
 	component.Fire.Emit(
 		sharedcomponent.Event{
 			Name: shared.Event,
-			Data: a.reg.Declaration(voiced, voice.ActionSwitch),
+			Data: a.reg.Declaration(voiced, voice.ActionSwitch, homeassistant.Get().Speaks),
 		},
 	)
 }
