@@ -183,6 +183,10 @@ on post-fs-data && property:ro.product.device=mt8167s_som
     stop mediacodec
     start lanovo_mediacodec
 
+on boot && property:ro.lanovo.board=cube
+    write /sys/module/musb_hdrc/parameters/musb_force_on 1
+    write /sys/module/musb_hdrc/parameters/musb_force_on 2
+
 on post-fs-data && property:ro.board.platform=msm8953
     stop wpa_supplicant
     stop sensors
