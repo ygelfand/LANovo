@@ -39,6 +39,7 @@ func TestSavedKeysKeepTheirLayout(t *testing.T) {
 		"certs",
 		"clock",
 		"diag",
+		"dial",
 		"doorbell",
 		"feedback",
 		"frontend",
