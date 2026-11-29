@@ -29,6 +29,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/shopping"
 	"github.com/ygelfand/libcountertop/pkg/display/syncview"
 	"github.com/ygelfand/libcountertop/pkg/display/thermostatview"
+	"github.com/ygelfand/libcountertop/pkg/display/timerapp"
 	"github.com/ygelfand/libcountertop/pkg/display/tuner"
 	"github.com/ygelfand/libcountertop/pkg/display/tvapp"
 	"github.com/ygelfand/libcountertop/pkg/display/widgets"
@@ -244,6 +245,10 @@ var Get = sync.OnceValue(func() *screens.App {
 		Tones:  alerts.Get().Tones,
 	})
 	apps.Get().Add(wake.App())
+	timers := timerapp.New(
+		timerapp.Options{UI: look, Shell: featureshell.Get(), Timers: timer.Get()},
+	)
+	apps.Get().Add(timers.App())
 	light := dawnview.NewLight(
 		featureshell.Get(),
 		alarm.Get(),
@@ -395,6 +400,7 @@ var Get = sync.OnceValue(func() *screens.App {
 			doorbell.View().Screen,
 			photosApp.Screen,
 			alarmPanel.Screen,
+			timers.Screen,
 			climate.Screen,
 			apps.Get().Screens(look),
 		}, mirrors...),

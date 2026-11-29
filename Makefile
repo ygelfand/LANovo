@@ -251,7 +251,8 @@ dist: payload ## Full build: lanovod, then the lanovo CLI carrying it
 	CGO_ENABLED=0 go build -tags payload -ldflags "$(LDFLAGS)" -o $(BUILD_DIR)/lanovo ./cmd/lanovo
 
 .PHONY: install-lanovod
-install-lanovod: build-lanovod device ## Install lanovod, which puts its other parts in place as it starts
+install-lanovod: PACK = $(UPX) --lzma -2
+install-lanovod: $(UPX) build-lanovod device ## Install lanovod, which puts its other parts in place as it starts
 	@sh_vars=$$($(BOARD_SH)) || exit 1; eval "$$sh_vars"; \
 		$(ADB) shell 'setprop ctl.stop lanovod; sleep 1'; \
 		if [ "$$root" = /system ]; then \

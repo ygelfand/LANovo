@@ -22,6 +22,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/screencmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/speechcmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/thermostatcmd"
+	"github.com/ygelfand/libcountertop/pkg/runtime/control/timercmd"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/voiceprintcmd"
 
 	"github.com/ygelfand/LANovo/internal/config"
@@ -67,6 +68,7 @@ func (c *Control) tree() *cobra.Command {
 	t.Top(doorbellcmd.Command(doorbell.Get))
 	t.Top(homealarmcmd.Command(homealarm.Get, homealarm.Shown))
 	t.Top(thermostatcmd.Command(thermostat.Get, thermostat.Shown))
+	t.Top(timercmd.Command(timer.Get))
 	t.Top(netcmd.Command(layout.WifiIface))
 	return t.Root()
 }
@@ -125,7 +127,6 @@ func showing() []*cobra.Command {
 				return nil
 			},
 		},
-		screencmd.Timer(timer.Get),
 		screencmd.Warning(nws.Get),
 		screencmd.Wallpaper(poster.Get),
 		screencmd.Reload(lovelace.Get),

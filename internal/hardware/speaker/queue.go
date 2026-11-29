@@ -39,6 +39,7 @@ func (l Lane) Adjust(rewrite func([]int16)) { l.s.bus.Adjust(l.stream, rewrite) 
 func (l Lane) Queued() int                  { return l.s.bus.StreamLen(l.stream) / Channels }
 func (l Lane) Drain()                       { l.s.bus.ClearStream(l.stream) }
 func (l Lane) Speed(times int)              { l.s.bus.SetSpeed(l.stream, times, Channels) }
+func (l Lane) Duck(gain float32)            { l.s.bus.Duck(l.stream, gain) }
 
 func (s *Speaker) Heard(stream schema.Stream, within time.Duration) bool {
 	return s.bus.Heard(stream, within)
