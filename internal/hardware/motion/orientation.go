@@ -48,7 +48,7 @@ func (t *Tracker) Update(r Reading) (changed bool) {
 }
 
 func rotationFor(r Reading) geometry.Orientation {
-	best := display.Mounted()
+	var best geometry.Orientation
 	var strongest float64
 
 	for _, rot := range []geometry.Orientation{
@@ -58,7 +58,18 @@ func rotationFor(r Reading) geometry.Orientation {
 			best, strongest = rot, g
 		}
 	}
-	return best
+	if strongest == 0 {
+		return display.Mounted()
+	}
+	return (best + turn()) % 360
+}
+
+func turn() geometry.Orientation {
+	return (display.Mounted() - geometry.Rotate90 + 360) % 360
+}
+
+func sensed(rot geometry.Orientation) geometry.Orientation {
+	return (rot - turn() + 360) % 360
 }
 
 func gravity(r Reading, rot geometry.Orientation) float64 {
@@ -76,5 +87,5 @@ func gravity(r Reading, rot geometry.Orientation) float64 {
 }
 
 func lead(r Reading, want, have geometry.Orientation) float64 {
-	return gravity(r, want) - gravity(r, have)
+	return gravity(r, sensed(want)) - gravity(r, sensed(have))
 }

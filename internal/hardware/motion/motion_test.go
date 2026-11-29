@@ -8,6 +8,8 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/geometry"
 
 	"github.com/ygelfand/libcountertop/pkg/system/i2c"
+
+	"github.com/ygelfand/LANovo/internal/board"
 )
 
 type chip struct {
@@ -165,6 +167,34 @@ func TestTrackerFollowsGravity(t *testing.T) {
 		{"turned to portrait", Reading{Y: -1}, geometry.Rotate0},
 		{"turned the other way", Reading{X: -1}, geometry.Rotate270},
 		{"upside down", Reading{Y: 1}, geometry.Rotate180},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tr := NewTracker()
+			tr.Update(tt.reading)
+
+			if got := tr.Orientation(); got != tt.want {
+				t.Errorf("orientation = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestTrackerFollowsTheMount(t *testing.T) {
+	was := board.Current()
+	t.Cleanup(func() { board.Set(was) })
+	board.Set(board.Cube)
+
+	tests := []struct {
+		name    string
+		reading Reading
+		want    geometry.Orientation
+	}{
+		{"stood as it ships", Reading{X: 1}, geometry.Rotate270},
+		{"turned to portrait", Reading{Y: -1}, geometry.Rotate180},
+		{"turned the other way", Reading{X: -1}, geometry.Rotate90},
+		{"upside down", Reading{Y: 1}, geometry.Rotate0},
 	}
 
 	for _, tt := range tests {

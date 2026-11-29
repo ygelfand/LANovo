@@ -18,6 +18,7 @@ var Cube = Board{
 	Amp:            &Chip{Bus: 2, Addr: 0x2c, Table: "cube"},
 	MicADC:         &Chip{Bus: 1, Addr: 0x1b, Enable: 411, Reset: 411, Table: "cube"},
 	MicSensitivity: -35,
+	Motion:         true,
 	// cube mounts / from a read-only dm-verity device (root=/dev/dm-0).
 	Root: "/data/misc/lanovo",
 }
