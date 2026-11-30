@@ -4,6 +4,7 @@ import (
 	gogui "github.com/go-gui-org/go-gui/gui"
 
 	sharedvolume "github.com/ygelfand/libcountertop/pkg/audio/volume"
+	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/plexapp"
 	sharedrecipes "github.com/ygelfand/libcountertop/pkg/display/recipes"
 	sharedsettings "github.com/ygelfand/libcountertop/pkg/display/settings"
@@ -23,6 +24,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
 	"github.com/ygelfand/LANovo/internal/feature/homecontrol"
 	"github.com/ygelfand/LANovo/internal/feature/network"
+	"github.com/ygelfand/LANovo/internal/feature/jellyfin"
 	"github.com/ygelfand/LANovo/internal/feature/plex"
 	"github.com/ygelfand/LANovo/internal/feature/recipes"
 	"github.com/ygelfand/LANovo/internal/feature/sendspin"
@@ -171,6 +173,12 @@ func featuresPage() *sharedshell.Page {
 				Key: "features.plex",
 				Page: func() sharedshell.View {
 					return plexapp.SettingsPage(plex.Get(), shell.Get())
+				},
+			},
+			{
+				Key: "features.jellyfin",
+				Page: func() sharedshell.View {
+					return jellyfinapp.SettingsPage(jellyfin.Get(), shell.Get())
 				},
 			},
 		}
