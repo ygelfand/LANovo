@@ -226,13 +226,13 @@ var Get = sync.OnceValue(func() *screens.App {
 		Redraw: func() { featureshell.Get().Redraw() },
 	})
 	apps.Get().Add(movies.App())
-	media := jellyfinapp.New(jellyfinapp.Options{
+	jellyfinApp := jellyfinapp.New(jellyfinapp.Options{
 		UI:       look,
 		Shell:    featureshell.Get(),
 		Jellyfin: featurejellyfin.Get(),
 		Redraw:   func() { featureshell.Get().Redraw() },
 	})
-	apps.Get().Add(media.App())
+	apps.Get().Add(jellyfinApp.App())
 	yt := youTube(look)
 	apps.Get().Add(yt.App())
 	sky := radarview.New(radarview.Options{
@@ -403,7 +403,7 @@ var Get = sync.OnceValue(func() *screens.App {
 			tv.Screen,
 			kitchen.Screen,
 			movies.Screen,
-			media.Screen,
+			jellyfinApp.Screen,
 			yt.Screen,
 			sky.Screen,
 			cameras.Get().Screen,
