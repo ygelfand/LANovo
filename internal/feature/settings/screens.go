@@ -9,6 +9,7 @@ import (
 	sharedrecipes "github.com/ygelfand/libcountertop/pkg/display/recipes"
 	sharedsettings "github.com/ygelfand/libcountertop/pkg/display/settings"
 	sharedshell "github.com/ygelfand/libcountertop/pkg/display/shell"
+	"github.com/ygelfand/libcountertop/pkg/display/twitchapp"
 	sharedvisual "github.com/ygelfand/libcountertop/pkg/display/visual"
 	"github.com/ygelfand/libcountertop/pkg/say"
 
@@ -23,14 +24,15 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/frontend"
 	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
 	"github.com/ygelfand/LANovo/internal/feature/homecontrol"
-	"github.com/ygelfand/LANovo/internal/feature/network"
 	"github.com/ygelfand/LANovo/internal/feature/jellyfin"
+	"github.com/ygelfand/LANovo/internal/feature/network"
 	"github.com/ygelfand/LANovo/internal/feature/plex"
 	"github.com/ygelfand/LANovo/internal/feature/recipes"
 	"github.com/ygelfand/LANovo/internal/feature/sendspin"
 	"github.com/ygelfand/LANovo/internal/feature/sensors"
 	"github.com/ygelfand/LANovo/internal/feature/shell"
 	"github.com/ygelfand/LANovo/internal/feature/triggers"
+	"github.com/ygelfand/LANovo/internal/feature/twitch"
 	"github.com/ygelfand/LANovo/internal/feature/visuals"
 	"github.com/ygelfand/LANovo/internal/feature/volume"
 	"github.com/ygelfand/LANovo/internal/hardware/wifi"
@@ -173,6 +175,12 @@ func featuresPage() *sharedshell.Page {
 				Key: "features.plex",
 				Page: func() sharedshell.View {
 					return plexapp.SettingsPage(plex.Get(), shell.Get())
+				},
+			},
+			{
+				Key: "features.twitch",
+				Page: func() sharedshell.View {
+					return twitchapp.SettingsPage(twitch.Get(), shell.Get())
 				},
 			},
 			{

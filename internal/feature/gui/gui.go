@@ -17,10 +17,10 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/dawnview"
 	"github.com/ygelfand/libcountertop/pkg/display/doorbellview"
 	"github.com/ygelfand/libcountertop/pkg/display/homealarmview"
+	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/mirror"
 	"github.com/ygelfand/libcountertop/pkg/display/musicapp"
 	"github.com/ygelfand/libcountertop/pkg/display/photosview"
-	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/plexapp"
 	"github.com/ygelfand/libcountertop/pkg/display/radarview"
 	"github.com/ygelfand/libcountertop/pkg/display/recipes"
@@ -33,6 +33,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/timerapp"
 	"github.com/ygelfand/libcountertop/pkg/display/tuner"
 	"github.com/ygelfand/libcountertop/pkg/display/tvapp"
+	"github.com/ygelfand/libcountertop/pkg/display/twitchapp"
 	"github.com/ygelfand/libcountertop/pkg/display/widgets"
 	"github.com/ygelfand/libcountertop/pkg/fetch"
 	"github.com/ygelfand/libcountertop/pkg/homeassistant/musicassistant"
@@ -68,13 +69,13 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
 	"github.com/ygelfand/LANovo/internal/feature/homecontrol"
 	"github.com/ygelfand/LANovo/internal/feature/idle"
+	featurejellyfin "github.com/ygelfand/LANovo/internal/feature/jellyfin"
 	"github.com/ygelfand/LANovo/internal/feature/lock"
 	"github.com/ygelfand/LANovo/internal/feature/lovelace"
 	"github.com/ygelfand/LANovo/internal/feature/media"
 	"github.com/ygelfand/LANovo/internal/feature/message"
 	"github.com/ygelfand/LANovo/internal/feature/nws"
 	"github.com/ygelfand/LANovo/internal/feature/photos"
-	featurejellyfin "github.com/ygelfand/LANovo/internal/feature/jellyfin"
 	featureplex "github.com/ygelfand/LANovo/internal/feature/plex"
 	"github.com/ygelfand/LANovo/internal/feature/poster"
 	"github.com/ygelfand/LANovo/internal/feature/privacy"
@@ -92,6 +93,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/timer"
 	"github.com/ygelfand/LANovo/internal/feature/todo"
 	featuretv "github.com/ygelfand/LANovo/internal/feature/tv"
+	featuretwitch "github.com/ygelfand/LANovo/internal/feature/twitch"
 	"github.com/ygelfand/LANovo/internal/feature/visuals"
 	"github.com/ygelfand/LANovo/internal/feature/voicematch"
 	"github.com/ygelfand/LANovo/internal/feature/voicematch/panel"
@@ -233,6 +235,13 @@ var Get = sync.OnceValue(func() *screens.App {
 		Redraw:   func() { featureshell.Get().Redraw() },
 	})
 	apps.Get().Add(jellyfinApp.App())
+	twitchApp := twitchapp.New(twitchapp.Options{
+		UI:     look,
+		Shell:  featureshell.Get(),
+		Twitch: featuretwitch.Get(),
+		Redraw: func() { featureshell.Get().Redraw() },
+	})
+	apps.Get().Add(twitchApp.App())
 	yt := youTube(look)
 	apps.Get().Add(yt.App())
 	sky := radarview.New(radarview.Options{
@@ -390,6 +399,9 @@ var Get = sync.OnceValue(func() *screens.App {
 			screens.On(&voicematch.Get().Changed),
 		},
 
+		VideoLayers: []func(w *gogui.Window, vw, vh int, shown bool) gogui.View{
+			twitchApp.VideoLayer,
+		},
 		Views: append([]func(shell.View) *screens.Screen{
 			calls.Screen,
 			syncs.Screen,
@@ -404,6 +416,7 @@ var Get = sync.OnceValue(func() *screens.App {
 			kitchen.Screen,
 			movies.Screen,
 			jellyfinApp.Screen,
+			twitchApp.Screen,
 			yt.Screen,
 			sky.Screen,
 			cameras.Get().Screen,
