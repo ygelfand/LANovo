@@ -10,7 +10,7 @@ require (
 	github.com/go-gui-org/go-gui v0.100.0
 	github.com/spf13/cobra v1.10.2
 	github.com/ygelfand/go-esphome-device v0.0.22
-	github.com/ygelfand/libcountertop v0.1.1-0.20261202025046-6be82ea620ca
+	github.com/ygelfand/libcountertop v0.1.1-0.20261205204028-00d400795700
 	golang.org/x/exp/shiny v0.0.0-20260908205506-85c1c2202aba
 )
 

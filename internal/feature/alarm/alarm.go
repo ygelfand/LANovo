@@ -24,11 +24,7 @@ var get = sync.OnceValue(func() *alarm.Alarms {
 		Saved:   remember.NewSlot[[]alarm.Alarm](featureremember.Get(), "alarms"),
 		Snoozes: remember.NewSlot[map[string]time.Time](featureremember.Get(), "alarm_snoozes"),
 		Chime:   alerts.Get().RingAlarm,
-		Duck: func() func() {
-			sound := speaker.Sound()
-			sound.Backgrounds().Duck(true)
-			return func() { sound.Backgrounds().Duck(false) }
-		},
+		Duck:    func() func() { return speaker.Sound().Backgrounds().Duck() },
 		RingFor: alerts.Get().RingFor,
 		Trusted: clock.Get().Valid,
 	})
