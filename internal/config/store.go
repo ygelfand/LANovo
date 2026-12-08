@@ -33,7 +33,6 @@ func Load(path string) (*Store, error) {
 		func(data []byte, c *Config) error { return schema.MigrateNetwork(data, &c.Network) },
 		func(data []byte, c *Config) error { return schema.MigratePhotos(data, &c.Photos) },
 		func(data []byte, c *Config) error { return schema.MigrateDoorbell(data, &c.Doorbell) },
-		func(data []byte, c *Config) error { return schema.MigrateHome(data, &c.Home) },
 		func(data []byte, c *Config) error { return schema.MigrateTodo(data, &c.Todo) },
 	)
 	shared := schema.NewSections(func() *storage.Store[Config] { return s }, sharedOf).Writer()

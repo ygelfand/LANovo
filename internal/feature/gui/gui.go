@@ -42,7 +42,6 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/runtime/service"
 	"github.com/ygelfand/libcountertop/pkg/say"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
-	tesseraview "github.com/ygelfand/libcountertop/pkg/tessera/widgets"
 
 	"github.com/ygelfand/LANovo/internal/board"
 	"github.com/ygelfand/LANovo/internal/component"
@@ -335,19 +334,11 @@ var Get = sync.OnceValue(func() *screens.App {
 			homealarmview.TabKind:  {Glyph: alarmPanel.Glyph, Draw: alarmPanel.Board},
 			thermostatview.TabKind: {Glyph: climate.Glyph, Draw: climate.Board},
 		},
-		Home:    homecontrol.Get(),
-		HomeHA:  homeassistant.Get(),
-		Adopted: func() bool { return config.Get().API.Adopted },
-		Saver:   idle.Get(),
-		Visuals: settings.Visuals(),
-		Tessera: tesseraview.New(tesseraview.Dependencies{
-			UI:      look,
-			Screens: tessera.Get(),
-			Perform: homeassistant.Get().Perform,
-
-			HomeAfterIdle: homecontrol.Get().ReturnHome,
-			Logo:          lanovoui.Logo(),
-		}),
+		Home:      homecontrol.Get(),
+		HomeHA:    homeassistant.Get(),
+		Adopted:   func() bool { return config.Get().API.Adopted },
+		Saver:     idle.Get(),
+		Visuals:   settings.Visuals(),
 		Firmware:  tessera.Firmware(),
 		Lovelace:  lovelace.Get(),
 		Forecast:  weather.Get(),
