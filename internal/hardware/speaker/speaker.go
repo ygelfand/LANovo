@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/ygelfand/libcountertop/pkg/audio/aec"
 	"github.com/ygelfand/libcountertop/pkg/audio/alsa"
 	"github.com/ygelfand/libcountertop/pkg/audio/mix"
 	"github.com/ygelfand/libcountertop/pkg/audio/upsample"
@@ -16,6 +17,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/runtime/service"
 
 	"github.com/ygelfand/LANovo/internal/component"
+	"github.com/ygelfand/LANovo/internal/config"
 )
 
 // MultiMedia1 is card 0 device 0, playback and capture both.
@@ -43,29 +45,29 @@ type Speaker struct {
 	hardVolume atomic.Bool
 	amp        atomic.Pointer[sharedcomponent.Progress]
 
-	bus mix.Bus
-	sum []int32
+	engine *mix.Engine
+	sum    []int32
+	buf    []byte
+	scale  float32
+	warned bool
+
+	from     uint64
+	buffered atomic.Int64
+	anchor   sync.Mutex
+	playing  uint64
+	at       time.Time
 
 	level atomic.Uint32
 
-	deaf      atomic.Uint64
-	splices   atomic.Uint64
-	underruns atomic.Uint64
-	xruns     atomic.Uint64
-
-	fed bool
-
-	written atomic.Uint64
+	deaf  atomic.Uint64
+	xruns atomic.Uint64
 
 	voiceMu sync.Mutex
 	voice   upsample.Resampler
 	using   upsample.Kind
 
-	tap    atomic.Pointer[tapTo]
-	tapBuf []int16
-
 	mono []int16
-	echo echo
+	echo *aec.Ring
 
 	loud atomic.Int64
 
@@ -83,16 +85,6 @@ func (s *Speaker) Sounding() bool {
 	return at != 0 && time.Since(time.Unix(0, at)) < soundingHold
 }
 
-type tapTo struct{ mix.Tap }
-
-func (s *Speaker) SetTap(t mix.Tap) {
-	if t == nil {
-		s.tap.Store(nil)
-		return
-	}
-	s.tap.Store(&tapTo{t})
-}
-
 func init() {
 	component.Register(sharedcomponent.Hardware, Get, sharedcomponent.Order(55),
 		sharedcomponent.Supervise(service.Restart(2*time.Second, time.Minute)))
@@ -103,7 +95,14 @@ var (
 	shared *Speaker
 )
 
-func Get() *Speaker { once.Do(func() { shared = &Speaker{} }); return shared }
+func Get() *Speaker { once.Do(func() { shared = newSpeaker() }); return shared }
+
+func newSpeaker() *Speaker {
+	s := &Speaker{echo: aec.NewRing(Rate)}
+	s.engine = mix.NewEngine(mix.Format{Rate: Rate, Channels: Channels, Period: period}, s)
+	s.engine.DuckDB = func() float64 { return config.Get().Media.DuckDB }
+	return s
+}
 
 func (s *Speaker) Name() string { return "speaker" }
 
@@ -182,25 +181,6 @@ func (s *Speaker) Close() error {
 		_ = mixer.Close()
 	}
 	return s.Enable(false)
-}
-
-func (s *Speaker) Write(samples []int16) error {
-	s.mu.Lock()
-	out := s.out
-	s.mu.Unlock()
-
-	if out == nil {
-		return fmt.Errorf("speaker: not open")
-	}
-
-	buf := make([]byte, len(samples)*2)
-	for i, v := range samples {
-		buf[i*2] = byte(v)
-		buf[i*2+1] = byte(v >> 8)
-	}
-
-	_, err := out.Write(buf)
-	return err
 }
 
 func Controls(want string) ([]string, error) {

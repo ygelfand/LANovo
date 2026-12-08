@@ -28,7 +28,7 @@ var get = sync.OnceValue(func() *sharedplayer.Player {
 		DeviceID:    component.DevicePlayback,
 		Clock:       clock.Get(),
 		Media:       media.Get(),
-		Queue:       musicassistant.Build(product.Get(), ClientID),
+		Queue:       musicassistant.Build(product.Get(), ClientID, media.Get().Changed),
 		Favorite:    musicassistant.BuildLikes(product.Get(), ClientID),
 	})
 	component.Settings.Add(p.Settings())

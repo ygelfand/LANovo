@@ -2,58 +2,12 @@ package mic
 
 import (
 	"log/slog"
-	"math"
 	"slices"
-	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/audio/aec"
 
 	"github.com/ygelfand/LANovo/internal/hardware/speaker"
 )
-
-const (
-	lead       = Rate / 500
-	estimates  = 64
-	relock     = Rate / 1000
-	staleAfter = 100 * time.Millisecond
-)
-
-type align struct {
-	pipeline int64
-
-	seen   [estimates]int64
-	n      int
-	offset int64
-	locked bool
-}
-
-func (a *align) observe(capturing uint64, at time.Time, playing uint64, played time.Time) {
-	if at.Sub(played) > staleAfter || played.Sub(at) > staleAfter {
-		a.n, a.locked = 0, false
-		return
-	}
-	d := int64(playing) - int64(capturing) + int64(math.Round(at.Sub(played).Seconds()*Rate))
-	a.seen[a.n%estimates] = d
-	a.n++
-
-	sorted := slices.Clone(a.seen[:min(a.n, estimates)])
-	slices.Sort(sorted)
-	median := sorted[len(sorted)/2]
-	if !a.locked || median-a.offset > relock || a.offset-median > relock {
-		if a.locked {
-			slog.Debug("echo reference moved", "from", a.offset, "to", median)
-		}
-		a.offset, a.locked = median, true
-	}
-}
-
-func (a *align) start(first uint64) (uint64, bool) {
-	at := int64(first) + a.offset - a.pipeline - lead
-	if !a.locked || at < 0 {
-		return 0, false
-	}
-	return uint64(at), true
-}
 
 func newCanceller() *aec.Canceller {
 	c, err := aec.NewCanceller(Channels, aec.Taps, Voice)
@@ -91,7 +45,7 @@ type EchoFrame struct {
 	Aligned    bool
 }
 
-func (m *Mics) reference(a *align, first uint64, frames int, sounding bool) []int16 {
+func (m *Mics) reference(a *aec.Align, first uint64, frames int, sounding bool) []int16 {
 	c := m.cancel
 	if c == nil {
 		return nil
@@ -100,7 +54,7 @@ func (m *Mics) reference(a *align, first uint64, frames int, sounding bool) []in
 		c.Idle()
 		return nil
 	}
-	from, ok := a.start(first)
+	from, ok := a.Start(first)
 	if !ok {
 		return nil
 	}

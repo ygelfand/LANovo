@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/ygelfand/libcountertop/pkg/audio/mix"
 	"github.com/ygelfand/libcountertop/pkg/audio/upsample"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
@@ -19,30 +20,15 @@ func (s *Speaker) PlayStream(stream schema.Stream, samples []int16) {
 		}
 		return
 	}
-	s.bus.Push(stream, samples)
+	s.engine.Push(stream, samples)
 }
 
-func (s *Speaker) Take() []int16 { return s.bus.Take(schema.StreamMedia) }
+func (s *Speaker) Take() []int16 { return s.engine.Take(schema.StreamMedia) }
 
-func (s *Speaker) Adjust(rewrite func([]int16)) { s.bus.Adjust(schema.StreamMedia, rewrite) }
-
-type Lane struct {
-	s      *Speaker
-	stream schema.Stream
-}
-
-func (s *Speaker) Lane(stream schema.Stream) Lane { return Lane{s: s, stream: stream} }
-
-func (l Lane) Play(samples []int16)         { l.s.PlayStream(l.stream, samples) }
-func (l Lane) Take() []int16                { return l.s.bus.Take(l.stream) }
-func (l Lane) Adjust(rewrite func([]int16)) { l.s.bus.Adjust(l.stream, rewrite) }
-func (l Lane) Queued() int                  { return l.s.bus.StreamLen(l.stream) / Channels }
-func (l Lane) Drain()                       { l.s.bus.ClearStream(l.stream) }
-func (l Lane) Speed(times int)              { l.s.bus.SetSpeed(l.stream, times, Channels) }
-func (l Lane) Duck(gain float32)            { l.s.bus.Duck(l.stream, gain) }
+func (s *Speaker) Lane(stream schema.Stream) mix.Lane { return s.engine.Lane(stream) }
 
 func (s *Speaker) Heard(stream schema.Stream, within time.Duration) bool {
-	return s.bus.Heard(stream, within)
+	return s.engine.Bus.Heard(stream, within)
 }
 
 // The codec only takes 48 kHz stereo.
@@ -86,7 +72,7 @@ func (s *Speaker) Clipped() uint64 {
 }
 
 func (s *Speaker) Drain() {
-	s.bus.Clear()
+	s.engine.Clear()
 
 	s.voiceMu.Lock()
 	if s.voice != nil {
@@ -95,12 +81,12 @@ func (s *Speaker) Drain() {
 	s.voiceMu.Unlock()
 }
 
-func (s *Speaker) Queued() int { return s.bus.Len() / Channels }
+func (s *Speaker) Queued() int { return s.engine.Len() / Channels }
 
 func (s *Speaker) Overlay(stream schema.Stream, samples []int16) {
 	if !s.open() {
 		s.PlayStream(stream, samples)
 		return
 	}
-	s.bus.Overlay(stream, samples)
+	s.engine.Overlay(stream, samples)
 }

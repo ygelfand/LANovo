@@ -13,78 +13,33 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
 
-func (s *Speaker) Run(ctx context.Context) error {
-	buf := make([]byte, period*Channels*Bits/8)
-	var warned bool
+func (s *Speaker) Run(ctx context.Context) error { return s.engine.Run(ctx) }
 
-	for {
-		if ctx.Err() != nil {
-			return nil
-		}
-
-		s.fill(buf)
-
-		out := s.device()
-		if out == nil {
-			select {
-			case <-ctx.Done():
-				return nil
-			case <-time.After(period * time.Second / Rate):
-			}
+func (s *Speaker) Render(parts []mix.Part, out []int16) {
+	if cap(s.sum) < len(out) {
+		s.sum = make([]int32, len(out))
+	}
+	mixed := s.sum[:len(out)]
+	clear(mixed)
+	for _, p := range parts {
+		if p.Level == 0 {
 			continue
 		}
-
-		if err := mix.Send(ctx, out, buf, &s.xruns); err != nil {
-			if ctx.Err() != nil {
-				return nil
-			}
-			return err
+		for i, v := range p.Samples {
+			mixed[i] += int32(float32(v) * p.Level)
 		}
-		end := s.written.Add(period)
-		queued, err := out.Delay()
-		if err != nil && !warned {
-			warned = true
-			slog.Warn("playback delay unavailable", "err", err)
-		}
-		s.echo.commit(end-period, s.mono, end-uint64(max(queued, 0)), time.Now(), err == nil)
 	}
-}
-
-func (s *Speaker) Attach(src mix.Source) { s.bus.Attach(src) }
-
-func (s *Speaker) Written() uint64 { return s.written.Load() }
-
-func (s *Speaker) fill(buf []byte) {
-	want := period * Channels
-	if cap(s.sum) < want {
-		s.sum = make([]int32, want)
-	}
-	mixed := s.sum[:want]
-	queued, rendered := s.bus.Next(s.written.Load(), mixed)
-
-	switch {
-	case queued > 0 && queued < want:
-		s.splices.Add(1)
-	case queued == 0 && s.fed:
-		s.underruns.Add(1)
-	}
-	s.fed = queued > 0 || rendered
-
-	tap := s.tap.Load()
-	if tap != nil && cap(s.tapBuf) < want {
-		s.tapBuf = make([]int16, want)
-	}
-
-	if cap(s.mono) < period {
-		s.mono = make([]int16, period)
-	}
-	s.mono = s.mono[:period]
 
 	gain := s.Volume()
-	out := gain
+	level := gain
 	if s.hardVolume.Load() {
-		out = 1
+		level = 1
 	}
+	s.scale = 0
+	if level != 0 {
+		s.scale = gain / level
+	}
+
 	stereo := s.hw().stereo()
 	tuned := s.tuning()
 	if tuned != nil {
@@ -95,54 +50,101 @@ func (s *Speaker) fill(buf []byte) {
 		tuned.on = on
 	}
 	shaping := tuned != nil && tuned.on
-	var energy float64
-	var sums [Channels]int32
-	var shaped [Channels]float32
-	for f := range period {
-		var both int32
-		for c := range Channels {
-			i := f*Channels + c
-			sum := mixed[i]
-			if tap != nil {
-				s.tapBuf[i] = mix.Clamp(int32(float32(sum) * gain))
-			}
-			sums[c] = sum
-			both += sum
-		}
-
-		s.mono[f] = mix.Clamp(int32(float32(both) / Channels * gain))
-		for c := range Channels {
-			x := float32(both) / Channels * out
+	for f := range len(out) / Channels {
+		l, r := mixed[f*Channels], mixed[f*Channels+1]
+		both := float32(l+r) / Channels
+		for c, v := range [Channels]int32{l, r} {
+			x := both * level
 			if stereo {
-				x = float32(sums[c]) * out
+				x = float32(v) * level
 			}
 			if shaping {
 				x = tuned.step(c, x)
-				shaped[c] = x
 			}
-			v := mix.Clamp(int32(x))
-			binary.LittleEndian.PutUint16(buf[(f*Channels+c)*2:], uint16(v))
-			heard := float64(v) * float64(gain/out)
-			if out == 0 {
-				heard = 0
-			}
-			energy += heard * heard
+			out[f*Channels+c] = mix.Clamp(int32(x))
 		}
-		if shaping {
-			var m float32
-			if out != 0 {
-				m = (shaped[0] + shaped[1]) / Channels * gain / out
-			}
-			s.mono[f] = mix.Clamp(int32(m))
-		}
-	}
-	if energy/float64(want) > audible {
-		s.loud.Store(time.Now().UnixNano())
-	}
-	if tap != nil {
-		tap.Offer(s.tapBuf[:want])
 	}
 }
+
+func (s *Speaker) Played(out, room []int16, from uint64) {
+	if cap(s.mono) < len(out)/Channels {
+		s.mono = make([]int16, len(out)/Channels)
+	}
+	s.mono = s.mono[:len(out)/Channels]
+	var energy float64
+	for f := range s.mono {
+		v := (float32(out[f*Channels]) + float32(out[f*Channels+1])) / Channels * s.scale
+		if room != nil {
+			v += (float32(room[f*Channels]) + float32(room[f*Channels+1])) / Channels
+		}
+		s.mono[f] = mix.Clamp(int32(v))
+		energy += float64(v) * float64(v)
+	}
+	if energy/float64(len(s.mono)) > audible {
+		s.loud.Store(time.Now().UnixNano())
+	}
+	s.echo.Commit(from, s.mono)
+	s.from = from
+}
+
+func (s *Speaker) Write(ctx context.Context, out []int16) error {
+	dev := s.device()
+	if dev == nil {
+		select {
+		case <-ctx.Done():
+		case <-time.After(period * time.Second / Rate):
+		}
+		return nil
+	}
+	if cap(s.buf) < len(out)*2 {
+		s.buf = make([]byte, len(out)*2)
+	}
+	buf := s.buf[:len(out)*2]
+	for i, v := range out {
+		binary.LittleEndian.PutUint16(buf[i*2:], uint16(v))
+	}
+	if err := mix.Send(ctx, dev, buf, &s.xruns); err != nil {
+		return err
+	}
+	queued, err := dev.Delay()
+	if err != nil {
+		if !s.warned {
+			s.warned = true
+			slog.Warn("playback delay unavailable", "err", err)
+		}
+		return nil
+	}
+	queued = max(queued, 0)
+	s.buffered.Store(int64(queued))
+	s.anchor.Lock()
+	s.playing, s.at = s.from+uint64(len(out)/Channels)-uint64(queued), time.Now()
+	s.anchor.Unlock()
+	return nil
+}
+
+func (s *Speaker) Delay() time.Duration {
+	return time.Duration(s.buffered.Load())*time.Second/Rate + s.hw().pipeline()
+}
+
+func (s *Speaker) Playing() (frame uint64, at time.Time, ok bool) {
+	s.anchor.Lock()
+	defer s.anchor.Unlock()
+	return s.playing, s.at, !s.at.IsZero()
+}
+
+func (s *Speaker) Engine() *mix.Engine { return s.engine }
+
+func (s *Speaker) Attach(src mix.Source) { s.engine.Attach(src) }
+
+func (s *Speaker) SetTap(t mix.Tap) { s.engine.SetTap(t) }
+
+func (s *Speaker) Written() uint64 { return s.engine.Written() }
+
+func (s *Speaker) Latency() time.Duration { return s.engine.Latency() }
+
+func (s *Speaker) DuckMedia(on bool) { s.engine.DuckMedia(on) }
+
+func (s *Speaker) SetActive(on bool) { s.engine.SetActive(on) }
 
 func (s *Speaker) open() bool { return s.device() != nil }
 
@@ -175,13 +177,13 @@ func (s *Speaker) SetLevel(stream schema.Stream, percent int) {
 		s.SetVolume(volume.Gain(percent))
 		return
 	}
-	s.bus.SetGain(stream, volume.Gain(percent))
+	s.engine.SetGain(stream, volume.Gain(percent))
 }
 
-func (s *Speaker) Mute(stream schema.Stream, on bool) { s.bus.Mute(stream, on) }
+func (s *Speaker) Mute(stream schema.Stream, on bool) { s.engine.Mute(stream, on) }
 
-func (s *Speaker) Muted(stream schema.Stream) bool { return s.bus.Muted(stream) }
+func (s *Speaker) Muted(stream schema.Stream) bool { return s.engine.Muted(stream) }
 
 func (s *Speaker) Stats() (queued int, splices, underruns, dropped uint64) {
-	return s.Queued(), s.splices.Load(), s.underruns.Load(), s.deaf.Load()
+	return s.Queued(), s.engine.Splices(), s.engine.Underruns(), s.deaf.Load()
 }

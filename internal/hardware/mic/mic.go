@@ -250,7 +250,7 @@ func (m *Mics) Run(ctx context.Context) error {
 	buf := make([]byte, period*frameBytes)
 	var downL, downR Downsampler
 	spk := speaker.Get()
-	aligned := align{pipeline: int64(spk.Pipeline().Seconds() * Rate)}
+	aligned := aec.Align{Rate: Rate, Pipeline: int64(spk.Pipeline().Seconds() * Rate)}
 	var read uint64
 	var warned bool
 	for {
@@ -277,7 +277,7 @@ func (m *Mics) Run(ctx context.Context) error {
 		m.Frames.Emit(Frame{Samples: samples, At: at})
 
 		if playing, played, ok := spk.Playing(); ok && derr == nil {
-			aligned.observe(read+uint64(max(pending, 0)), at, playing, played)
+			aligned.Observe(read+uint64(max(pending, 0)), at, playing, played)
 		}
 
 		left, right := downL.Channel16k(samples, 0), downR.Channel16k(samples, 1)
@@ -288,7 +288,7 @@ func (m *Mics) Run(ctx context.Context) error {
 		if m.Echo.Listeners() > 0 {
 			m.Echo.Emit(EchoFrame{
 				Mic: [2][]int16{rawL, rawR}, Reference: ref, Out: [2][]int16{left, right},
-				Cancelling: cancelled, Offset: aligned.offset, Aligned: aligned.locked,
+				Cancelling: cancelled, Offset: aligned.Offset(), Aligned: aligned.Locked(),
 			})
 		}
 		m.Heard.Emit(Frame{Samples: interleave(left, right), At: at})

@@ -46,7 +46,6 @@ func Get() *Player {
 			Sound:    speaker.Sound(),
 			Rate:     speaker.Rate,
 			Channels: speaker.Channels,
-			DuckDB:   func() float64 { return config.Get().Media.DuckDB },
 			Volume:   mediaVolume{},
 			Changed:  shared.refresh,
 			Device:   component.DevicePlayback,

@@ -58,6 +58,7 @@ var get = sync.OnceValue(func() *Receiver {
 			o.SetEnded(ended)
 			return o
 		},
+		Lead:     speaker.Get().Lane(config.StreamMedia).Lead,
 		Volume:   mediaVolume{},
 		Rate:     speaker.Rate,
 		Channels: speaker.Channels,

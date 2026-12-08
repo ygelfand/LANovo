@@ -24,20 +24,23 @@ var shared *sharedspeaker.Sink
 func build() *sharedspeaker.Sink {
 	return sharedspeaker.New(sharedspeaker.Dependencies{
 		Queue:            speaker.Get().Lane(config.StreamMedia),
+		Engine:           speaker.Get().Engine(),
+		Player:           media.Get(),
 		Radio:            ble.Get,
 		Bonds:            layout.StateDir + "/bonds",
+		Speakers:         layout.StateDir + "/speakers.json",
 		CaptureDirectory: "/data/local/tmp",
 		Name:             func() string { return config.Get().Device.Name },
 		Settings:         config.BluetoothSection,
 		Volume:           sharedvolume.For(volume.Get(), config.StreamMedia),
 		Media:            media.Get(),
 		Arbitration:      speaker.Sound().Backgrounds(),
-		Ducking:          config.MediaSection,
 	})
 }
 func Get() *sharedspeaker.Sink {
 	once.Do(func() {
 		shared = build()
+		media.Get().Shown.Listen(shared.Shown)
 		component.Settings.Add(shared.Controls())
 	})
 	return shared
