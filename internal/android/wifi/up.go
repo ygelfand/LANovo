@@ -71,28 +71,15 @@ func startSupplicant(d *adb.Device, p layout.Paths) error {
 		return fmt.Errorf("wifi: %w", err)
 	}
 
-	has, err := d.Exists(ConfigPath)
-	if err != nil {
-		return fmt.Errorf("wifi: %w", err)
-	}
-	if !has {
-		if err := d.WriteFile(ConfigPath, []byte(config), 0o660); err != nil {
-			return fmt.Errorf("wifi: writing %s: %w", ConfigPath, err)
-		}
+	if err := EnsureConfig(d); err != nil {
+		return err
 	}
 
 	up := running(d)
-	cmds := []string{"chown wifi:wifi " + ConfigPath, "chmod 660 " + ConfigPath}
 	if !up {
-		cmds = append([]string{"rm -f " + sockets + "/" + iface}, cmds...)
-	}
-	for _, cmd := range cmds {
-		if _, err := d.Shell(cmd); err != nil {
+		if _, err := d.Shell("rm -f " + sockets + "/" + iface); err != nil {
 			return fmt.Errorf("wifi: %w", err)
 		}
-	}
-
-	if !up {
 		if err := start(d); err != nil {
 			return err
 		}
@@ -105,6 +92,27 @@ func startSupplicant(d *adb.Device, p layout.Paths) error {
 		time.Sleep(250 * time.Millisecond)
 	}
 	return fmt.Errorf("wifi: the supplicant did not answer on %s", sockets)
+}
+
+// EnsureConfig writes the supplicant's base config when /data has none. lanovod.rc starts
+// lanovo_wpa from post-fs-data, so the file has to exist before the first boot with the
+// service definition: without it the supplicant exits at once and init keeps restarting it.
+func EnsureConfig(d *adb.Device) error {
+	has, err := d.Exists(ConfigPath)
+	if err != nil {
+		return fmt.Errorf("wifi: %w", err)
+	}
+	if !has {
+		if err := d.WriteFile(ConfigPath, []byte(config), 0o660); err != nil {
+			return fmt.Errorf("wifi: writing %s: %w", ConfigPath, err)
+		}
+	}
+	for _, cmd := range []string{"chown wifi:wifi " + ConfigPath, "chmod 660 " + ConfigPath} {
+		if _, err := d.Shell(cmd); err != nil {
+			return fmt.Errorf("wifi: %w", err)
+		}
+	}
+	return nil
 }
 
 func running(d *adb.Device) bool {
