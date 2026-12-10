@@ -29,6 +29,9 @@ service lanovo_surface {{.Surface}}
 {{- else}}
     seclabel u:r:init:s0
 {{- end}}
+{{- if .Shim}}
+    setenv LD_PRELOAD {{.Shim}}
+{{- end}}
     socket lanovo-surface stream 0666 root root
 
 {{- if .HasCamera}}

@@ -58,10 +58,14 @@ REMOUNT_MP = $$(grep -qE ' /system ' /proc/mounts && echo /system || echo /)
 
 ##@ Development
 
-NDK ?= $(firstword $(ANDROID_NDK_HOME) $(ANDROID_NDK_LATEST_HOME) $(wildcard /opt/homebrew/Caskroom/android-ndk/*/AndroidNDK*.app/Contents/NDK))
+SDK_NDKS = $(lastword $(sort $(wildcard $(addsuffix /ndk/*,$(ANDROID_HOME) $(ANDROID_SDK_ROOT) $(HOME)/Android/Sdk))))
+NDK ?= $(firstword $(ANDROID_NDK_HOME) $(ANDROID_NDK_LATEST_HOME) $(SDK_NDKS) $(wildcard /opt/homebrew/Caskroom/android-ndk/*/AndroidNDK*.app/Contents/NDK))
 NDK_HOST := $(if $(filter Darwin,$(shell uname -s)),darwin-x86_64,linux-x86_64)
 BOARD ?=
-NATIVE_API = $(shell go run ./cmd/native-target $(BOARD))
+# lanovod carries the native helpers for every API a board names; BOARD=
+# narrows the individual build-* targets below to one board's API.
+NATIVE_APIS = $(shell go run ./cmd/native-target -all)
+NATIVE_API = $(if $(BOARD),$(shell go run ./cmd/native-target $(BOARD)),$(firstword $(NATIVE_APIS)))
 LIBCOUNTERTOP_MODULE := github.com/ygelfand/libcountertop
 LIBCOUNTERTOP_DIR = $(shell go list -m -f '{{.Dir}}' $(LIBCOUNTERTOP_MODULE))
 SURFACE_SRC = $(LIBCOUNTERTOP_DIR)/native/surface
@@ -75,6 +79,12 @@ AIRPLAY_BIN = $(BUILD_DIR)/lanovo-airplay-api$(NATIVE_API)
 COUNTERTOP_NATIVE = $(MAKE) -f "$(LIBCOUNTERTOP_DIR)/native/Makefile" API="$(NATIVE_API)" PREFIX=lanovo OUT="$(abspath $(BUILD_DIR))" NDK="$(NDK)" SURFACE_BIN="$(abspath $(SURFACE_BIN))" CAMERA_BIN="$(abspath $(CAMERA_BIN))" CAMSHIM_BIN="$(abspath $(CAMSHIM_BIN))" ASR_BIN="$(abspath $(ASR_BIN))" PRYON_BIN="$(abspath $(PRYON_BIN))" AIRPLAY_BIN="$(abspath $(AIRPLAY_BIN))"
 PARTS_DIR := internal/parts/payload
 
+# An Android 10 board runs the API-28 surface helper with this preloaded.
+SHIM_API := 28
+SHIM_SRC := internal/parts/shim/shim.c
+SHIM := $(BUILD_DIR)/liblanovo-shim.so
+SHIM_CC = $(NDK)/toolchains/llvm/prebuilt/$(NDK_HOST)/bin/armv7a-linux-androideabi$(SHIM_API)-clang
+
 .PHONY: build
 build: build-lanovo build-lanovod ## Build everything
 
@@ -83,15 +93,27 @@ build-lanovo: ## Build the host CLI into ./bin
 	@mkdir -p $(BUILD_DIR)
 	CGO_ENABLED=0 go build -ldflags "$(LDFLAGS)" -o $(BUILD_DIR)/lanovo ./cmd/lanovo
 
+.PHONY: build-native
+build-native: build-shim ## Build the native helpers for every API a board names
+	@for api in $(NATIVE_APIS); do \
+		$(MAKE) --no-print-directory NATIVE_API=$$api \
+			build-surface build-camshim build-camera build-asr build-pryon build-airplay || exit 1; \
+	done
+
 .PHONY: build-lanovod
-build-lanovod: build-surface build-camshim build-camera build-asr build-pryon build-airplay ## Cross-compile lanovod for the display, carrying its native parts (PACK=bin/upx-5.3.0/build/upx to compress it)
-	@mkdir -p $(BUILD_DIR) $(PARTS_DIR)
-	cp $(SURFACE_BIN) $(PARTS_DIR)/lanovo-surface
-	cp $(CAMSHIM_BIN) $(PARTS_DIR)/liblanovo-camshim.so
-	cp $(CAMERA_BIN) $(PARTS_DIR)/lanovo-camera
-	cp $(ASR_BIN) $(PARTS_DIR)/lanovo-asr
-	cp $(PRYON_BIN) $(PARTS_DIR)/lanovo-pryon
-	cp $(AIRPLAY_BIN) $(PARTS_DIR)/lanovo-airplay
+build-lanovod: build-native ## Cross-compile lanovod for the displays, carrying their native parts (PACK=bin/upx-5.3.0/build/upx to compress it)
+	@mkdir -p $(BUILD_DIR)
+	rm -rf $(PARTS_DIR)
+	@for api in $(NATIVE_APIS); do \
+		d=$(PARTS_DIR)/api$$api; mkdir -p $$d && \
+		cp $(BUILD_DIR)/lanovo-surface-api$$api $$d/lanovo-surface && \
+		cp $(BUILD_DIR)/liblanovo-camshim-api$$api.so $$d/liblanovo-camshim.so && \
+		cp $(BUILD_DIR)/lanovo-camera-api$$api $$d/lanovo-camera && \
+		cp $(BUILD_DIR)/lanovo-asr-api$$api $$d/lanovo-asr && \
+		cp $(BUILD_DIR)/lanovo-pryon-api$$api $$d/lanovo-pryon && \
+		cp $(BUILD_DIR)/lanovo-airplay-api$$api $$d/lanovo-airplay || exit 1; \
+	done
+	cp $(SHIM) $(PARTS_DIR)/liblanovo-shim.so
 	$(DEVICE_ENV) go build -tags "payload$(if $(TAGS),$(comma)$(TAGS))" -ldflags "$(DEVICE_LDFLAGS)" -o $(DEVICE_BIN) ./cmd/lanovod
 	$(if $(PACK),$(PACK) -q $(DEVICE_BIN))
 	$(if $(PACK),$(firstword $(PACK)) -q -t $(DEVICE_BIN))
@@ -134,6 +156,14 @@ build-pryon: countertop-native-source ## Build the Pryon wake word helper with t
 .PHONY: build-airplay
 build-airplay: countertop-native-source ## Build the AirPlay mirroring helper with the NDK
 	+$(COUNTERTOP_NATIVE) airplay
+
+$(SHIM): $(SHIM_SRC)
+	@test -x "$(SHIM_CC)" || { echo "no NDK clang at $(SHIM_CC); set NDK or ANDROID_NDK_HOME"; exit 1; }
+	@mkdir -p $(dir $@)
+	$(SHIM_CC) -shared -fPIC -O2 -Wall -Wextra -o $@ $<
+
+.PHONY: build-shim
+build-shim: $(SHIM) ## Build the Android 10 preload for the API-28 surface helper
 
 .PHONY: run-lanovo
 run-lanovo: ## Run the host CLI (make run-lanovo ARGS="check")

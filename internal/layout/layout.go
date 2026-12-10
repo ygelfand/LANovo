@@ -116,6 +116,10 @@ type Paths struct {
 	Camera     string
 	CodecLib   string
 	MTKDrvb    string
+
+	// Shim is preloaded into the surface helper when the board's Android is
+	// newer than the helpers are built for; "" means none.
+	Shim string
 }
 
 func For(root string, bootImageRC bool) Paths {

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	_ "embed"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -22,6 +23,21 @@ var mtkDrvb []byte
 
 var rcTemplate = template.Must(template.New("lanovod.rc").Option("missingkey=error").Parse(initRC))
 
+// native (payload.go) is nil when the helpers are not built in.
+func embedded(name string) []byte {
+	if native == nil {
+		return nil
+	}
+	b, err := fs.ReadFile(native, "payload/"+name)
+	if err != nil {
+		return nil
+	}
+	return b
+}
+
+// One lanovod carries every board's helpers, each built for the board's NativeAPI.
+func helper(api int, name string) []byte { return embedded(fmt.Sprintf("api%d/%s", api, name)) }
+
 type Part struct {
 	Name     string
 	Path     string
@@ -35,16 +51,21 @@ type Part struct {
 
 func (p Part) Data() []byte { return p.data }
 
-func Speech() []byte { return speech }
+func Speech() []byte { return helper(board.Current().NativeAPI, "lanovo-asr") }
 
-func Pryon() []byte { return pryon }
+func Pryon() []byte { return helper(board.Current().NativeAPI, "lanovo-pryon") }
 
-func AirPlay() []byte { return airplay }
+func AirPlay() []byte { return helper(board.Current().NativeAPI, "lanovo-airplay") }
 
 func (p Part) For(soc board.SoC) bool { return p.SoC == "" || p.SoC == soc }
 
 func (p Part) at(path string) Part {
 	p.Path = path
+	return p
+}
+
+func (p Part) with(data []byte) Part {
+	p.data = data
 	return p
 }
 
@@ -55,8 +76,7 @@ var (
 		Services: []string{layout.Service},
 	}
 	InitRC  = Part{Name: "service", Mode: 0o644, Boot: true}
-	Surface = Part{Name: "helper", Mode: 0o755,
-		Services: []string{layout.SurfaceService}, data: surface}
+	Surface = Part{Name: "helper", Mode: 0o755, Services: []string{layout.SurfaceService}}
 	CamShim = Part{
 		Name: "camera preload",
 		Mode: 0o644,
@@ -65,11 +85,16 @@ var (
 			layout.CameraServerService,
 			layout.CameraService,
 		},
-		data: camshim,
 	}
-	Camera = Part{Name: "camera helper", Mode: 0o755,
-		Services: []string{layout.CameraService}, data: camera}
+	Camera  = Part{Name: "camera helper", Mode: 0o755, Services: []string{layout.CameraService}}
 	MTKDrvb = Part{Name: "video codec driver", Mode: 0o644, SoC: board.MediaTek, data: mtkDrvb}
+
+	// The preload the API-28 surface helper needs on Android 10.
+	Shim = Part{
+		Name:     "surface preload",
+		Mode:     0o644,
+		Services: []string{layout.SurfaceService},
+	}
 )
 
 type rcData struct {
@@ -85,16 +110,26 @@ func RC(p layout.Paths, hasCamera bool) ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-// A board with its root off /system carries the service definition in its boot image.
-func Carried(p layout.Paths, hasCamera bool) ([]Part, error) {
-	carried := []Part{Surface.at(p.Surface), MTKDrvb.at(p.MTKDrvb)}
-	if hasCamera {
-		carried = append(carried, CamShim.at(p.CamShim), Camera.at(p.Camera))
+// A board with its root off /system has its service definition put in place
+// by the installer: in its boot image, or on /system.
+func Carried(b board.Board) ([]Part, error) {
+	p := b.Paths()
+	carried := []Part{Surface.at(p.Surface).with(helper(b.NativeAPI, "lanovo-surface"))}
+	if p.MTKDrvb != "" {
+		carried = append(carried, MTKDrvb.at(p.MTKDrvb))
+	}
+	if b.HasCamera() {
+		carried = append(carried,
+			CamShim.at(p.CamShim).with(helper(b.NativeAPI, "liblanovo-camshim.so")),
+			Camera.at(p.Camera).with(helper(b.NativeAPI, "lanovo-camera")))
+	}
+	if p.Shim != "" {
+		carried = append(carried, Shim.at(p.Shim).with(embedded("liblanovo-shim.so")))
 	}
 	if !p.OnSystem() {
 		return carried, nil
 	}
-	rc, err := RC(p, hasCamera)
+	rc, err := RC(p, b.HasCamera())
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +141,7 @@ func Carried(p layout.Paths, hasCamera bool) ([]Part, error) {
 func Ensure() (rebootPending bool) {
 	b := board.Current()
 	paths := b.Paths()
-	carried, err := Carried(paths, b.HasCamera())
+	carried, err := Carried(b)
 	if err != nil {
 		slog.Error("listing parts failed", "err", err)
 		return false

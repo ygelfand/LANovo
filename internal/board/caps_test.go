@@ -2,6 +2,18 @@ package board
 
 import "testing"
 
+// The shared native Makefile builds for these APIs only.
+func TestEveryBoardNamesABuildableNativeAPI(t *testing.T) {
+	for _, b := range boards {
+		switch b.NativeAPI {
+		case 25, 27, 28:
+		default:
+			t.Errorf("%s wants native API %d, which the helpers do not build for",
+				b.Name, b.NativeAPI)
+		}
+	}
+}
+
 func TestSecureVideo(t *testing.T) {
 	tests := []struct {
 		board Board

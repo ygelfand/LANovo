@@ -32,6 +32,8 @@ type Thermal struct {
 
 type Board struct {
 	NativeAPI int
+	// AndroidAPI, when newer than NativeAPI, runs the surface helper with the shim.
+	AndroidAPI int
 
 	Name  string
 	Model string
@@ -98,7 +100,13 @@ type Board struct {
 	BootImageRC bool
 }
 
-func (b Board) Paths() layout.Paths { return layout.For(b.Root, b.BootImageRC) }
+func (b Board) Paths() layout.Paths {
+	p := layout.For(b.Root, b.BootImageRC)
+	if b.AndroidAPI > b.NativeAPI {
+		p.Shim = p.Root + "/lib/liblanovo-shim.so"
+	}
+	return p
+}
 
 func (b Board) HasCamera() bool { return b.CameraWidth != 0 }
 

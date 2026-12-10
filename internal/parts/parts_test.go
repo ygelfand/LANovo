@@ -94,16 +94,16 @@ func TestRC(t *testing.T) {
 func TestCarriedLeavesTheBootImageRC(t *testing.T) {
 	for _, tt := range []struct {
 		name       string
-		paths      layout.Paths
-		camera     bool
+		board      board.Board
 		wantRC     bool
 		wantCamera bool
 	}{
-		{name: "system", paths: board.Blueberry.Paths(), camera: true, wantRC: true, wantCamera: true},
-		{name: "data", paths: board.Penghu.Paths(), camera: true, wantRC: false, wantCamera: true},
-		{name: "data without a camera", paths: board.Cube.Paths(), camera: false, wantRC: false, wantCamera: false},
+		{name: "system", board: board.Blueberry, wantRC: true, wantCamera: true},
+		{name: "data", board: board.Penghu, wantRC: false, wantCamera: true},
+		{name: "data without a camera", board: board.Cube, wantRC: false, wantCamera: false},
 	} {
-		carried, err := Carried(tt.paths, tt.camera)
+		paths := tt.board.Paths()
+		carried, err := Carried(tt.board)
 		if err != nil {
 			t.Fatalf("Carried(%s) = %v", tt.name, err)
 		}
@@ -112,8 +112,8 @@ func TestCarriedLeavesTheBootImageRC(t *testing.T) {
 		for _, p := range carried {
 			if p.Name == InitRC.Name {
 				hasRC = true
-				if p.Path != tt.paths.InitRC {
-					t.Errorf("Carried(%s) rc at %q, want %q", tt.name, p.Path, tt.paths.InitRC)
+				if p.Path != paths.InitRC {
+					t.Errorf("Carried(%s) rc at %q, want %q", tt.name, p.Path, paths.InitRC)
 				}
 			}
 			if p.Name == Camera.Name || p.Name == CamShim.Name {
@@ -169,8 +169,7 @@ func TestReplaceLeavesAnExistingDirectoryAlone(t *testing.T) {
 }
 
 func TestTheCodecDriverIsCarriedToMediaTekBoardsAndStartsNothing(t *testing.T) {
-	paths := board.Cube.Paths()
-	carried, err := Carried(paths, false)
+	carried, err := Carried(board.Cube)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,4 +196,21 @@ func TestTheCodecDriverIsCarriedToMediaTekBoardsAndStartsNothing(t *testing.T) {
 		return
 	}
 	t.Error("the codec driver is not carried")
+}
+
+func TestEveryBoardWithACameraCarriesItsHelpers(t *testing.T) {
+	for _, b := range board.All() {
+		carried, err := Carried(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		has := map[string]bool{}
+		for _, p := range carried {
+			has[p.Name] = true
+		}
+		if has[Camera.Name] != (b.CameraWidth > 0) || has[CamShim.Name] != (b.CameraWidth > 0) {
+			t.Errorf("%s: camera parts %v/%v with a %dpx camera",
+				b.Name, has[Camera.Name], has[CamShim.Name], b.CameraWidth)
+		}
+	}
 }
