@@ -160,6 +160,10 @@ func flashBoot(
 	if err := waitSettled(ctx, d); err != nil {
 		return err
 	}
+	if takeover.ADBLocked(d) {
+		return fmt.Errorf("%s has adb locked in its proinfo, so it can't have root adb; "+
+			"clear it with mtkclient: %s", clock, takeover.ProinfoGuide)
+	}
 	fmt.Fprintf(out, "  %-18s %s\n", "android", styleDone.Render("up with adb"))
 	return nil
 }
