@@ -14,13 +14,13 @@ import sd7Saver from '../../../assets/screens/sd7-light-cycles.webp';
 
 LANovo detects the model itself.
 
-| | Smart Display 10 | Smart Display 8 | Smart Display 7 | JBL Link View | ThinkSmart View | Smart Clock |
-|---|---|---|---|---|---|---|
-| **Codename** | blueberry | amber | ivy | opal | penghu | cube |
-| **Status** | Supported | Supported | Supported | Supported | Supported | Supported |
-| **Screen** | 10.1", 1920 × 1200 | 8", 1280 × 800 | 7", 1024 × 600 | 8", 1280 × 800 | 8", 1280 × 800 | 4", 800 × 480 |
-| **Rotation** | Automatic | Automatic | Landscape | Landscape | Automatic | Landscape |
-| **Camera** | Yes | Yes | Yes | Yes | Yes | No |
+| | Smart Display 10 | Smart Display 8 | Smart Display 7 | JBL Link View | ThinkSmart View | Smart Clock | Smart Clock 2 |
+|---|---|---|---|---|---|---|---|
+| **Codename** | blueberry | amber | ivy | opal | penghu | cube | helios |
+| **Status** | Supported | Supported | Supported | Supported | Supported | Supported | Supported |
+| **Screen** | 10.1", 1920 × 1200 | 8", 1280 × 800 | 7", 1024 × 600 | 8", 1280 × 800 | 8", 1280 × 800 | 4", 800 × 480 | 4", 800 × 480 |
+| **Rotation** | Automatic | Automatic | Landscape | Landscape | Automatic | Landscape | Automatic |
+| **Camera** | Yes | Yes | Yes | Yes | Yes | No | No |
 
 ## Smart Display 10 (blueberry)
 
@@ -70,3 +70,24 @@ camera. Presence only notices a hand within about 10 cm of the clock.
 The Smart Clock is installed differently: `lanovo` flashes it from fastboot. See
 [Before you install](/start/before/#smart-clock).
 </Aside>
+
+## Lenovo Smart Clock 2 (helios)
+
+MediaTek, like the Smart Display 7 and the first Smart Clock, with a 4-inch screen and the mini
+layout. Android 10, where the others run Android 8.
+
+<Aside type="note">
+Like the Smart Clock, the Smart Clock 2 is installed from fastboot. See
+[Before you install](/start/before/#smart-clock-2).
+</Aside>
+
+On the Smart Clock 2:
+
+- **Charging base.** Its night light is a light in Home Assistant, and it flashes while an alarm or
+  timer rings. **Charging** shows a phone on the pad, and **Docked** whether the clock sits on the
+  base.
+- **Tap on top.** A firm knock snoozes a ringing alarm, and otherwise stops a timer, an answer or
+  music, like saying "stop".
+- **Light, presence and rotation** come from the clock's STK3x1x and MC3416. Some clocks were built
+  with other parts, which LANovo doesn't read yet.
+- **The speaker is mono.** There's no camera, and protected video isn't available.

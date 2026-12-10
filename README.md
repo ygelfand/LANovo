@@ -39,6 +39,7 @@ through the ESPHome native API.
 | JBL Link View            | opal      | Android Things 8.x | Supported |
 | Lenovo ThinkSmart View   | penghu    | Android 8.x        | Supported |
 | Lenovo Smart Clock Gen 1 | cube      | Android Things 8.x | Supported |
+| Lenovo Smart Clock 2     | helios    | Android 10         | Supported |
 
 ## Additional devices supported by our sister project [EchoLocal](https://github.com/ygelfand/echolocal)
 
@@ -179,7 +180,9 @@ LANovo's boot image; see [ThinkSmart View](https://www.lanovo.link/start/before/
 community on [Discord](https://discord.gg/efWnv89pg2) for help. The Smart Clock is unlocked with its
 [XDA guide](https://xdaforums.com/t/lenovo-smart-clock-bootloader-avb-unlock-firmware-region-changer-kernel-source.4130295/)
 and installed from fastboot with `lanovo install --board cube`; see
-[Smart Clock](https://www.lanovo.link/start/before/#smart-clock).
+[Smart Clock](https://www.lanovo.link/start/before/#smart-clock). The Smart Clock 2 is unlocked with
+mtkclient and installed the same way with `--board helios`; see
+[Smart Clock 2](https://www.lanovo.link/start/before/#smart-clock-2).
 
 Then download `lanovo` from the [releases page](https://github.com/ygelfand/LANovo/releases):
 

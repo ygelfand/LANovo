@@ -84,6 +84,31 @@ When asked, hold volume up and plug the clock in. `lanovo` then:
 3. Prepares the system from recovery, and reboots into Android.
 4. Asks for a name, joins Wi‑Fi and shows the Home Assistant code, as above.
 
+## Smart Clock 2
+
+With the bootloader unlocked (see [Before you install](/start/before/#smart-clock-2)), run:
+
+```sh
+./lanovo install --board helios
+```
+
+When asked, hold both volume keys while plugging the clock in, and pick **Fastboot Mode**.
+`lanovo` then:
+
+1. Checks that it's a Smart Clock 2 on firmware LANovo has an image for (1.1.1.63 or 1.2.2.627),
+   that the bootloader is unlocked, and asks before flashing.
+2. Downloads LANovo's boot image for that firmware, flashes it with verified boot off, and reboots
+   into Android with `adb` as root and SELinux permissive.
+3. Installs lanovod and its service.
+4. Asks for a name, joins Wi‑Fi and shows the Home Assistant code, as above.
+
+To update or reinstall later, run the same command with the clock on `adb`: `lanovo` takes it to
+fastboot itself.
+
+The clock's USB port also feeds its charging base, so it can't be on the base and on a cable to
+your computer at once. To work on it while it's docked, turn on the **adb** switch in Home
+Assistant and use `adb connect <ip>:5555`.
+
 ## Options
 
 | Option | What it does |
@@ -95,7 +120,7 @@ When asked, hold volume up and plug the clock in. `lanovo` then:
 | `--reboot`, `--no-reboot` | Reboot at the end without asking, or finish without rebooting |
 | `--generate-key` | Make the encryption key here, to paste into Home Assistant, instead of letting Home Assistant set it |
 | `--serial HUA0XXXXX` | Pick a display when more than one is plugged in |
-| `--board cube` | Install on a Smart Clock, which `lanovo` can't detect before it's installed |
+| `--board cube`, `--board helios` | Install on a Smart Clock or Smart Clock 2, which `lanovo` can't detect before it's installed |
 
 ## Changing Wi‑Fi later
 
