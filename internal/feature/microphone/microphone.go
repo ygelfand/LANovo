@@ -55,7 +55,7 @@ func Get() *Microphone {
 }
 
 func Table() *setting.Table[config.Microphone] {
-	return setting.NewTable("microphone", []setting.Group{Group}, []Setting{
+	t := setting.NewTable("microphone", []setting.Group{Group}, []Setting{
 		{
 			Name:  "gain",
 			Group: Group,
@@ -95,6 +95,11 @@ func Table() *setting.Table[config.Microphone] {
 			func(m *config.Microphone) *int { return &m.Sensitivity },
 		),
 	}, setting.Messages{Text: say.T, Missing: say.Missing})
+	// Digital mics have no ADC gain to set.
+	if board.Current().DigitalMics {
+		return t.Without("gain")
+	}
+	return t
 }
 
 var applies = map[string]func(config.Microphone) error{

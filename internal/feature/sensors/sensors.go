@@ -58,7 +58,7 @@ type Sensors struct {
 	mu      sync.Mutex
 	bus     i2c.Bus
 	light   light.Sensor
-	motion  *motion.Sensor
+	motion  motion.Accelerometer
 	tracker *motion.Tracker
 }
 

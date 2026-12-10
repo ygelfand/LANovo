@@ -47,6 +47,8 @@ func TestEachBoardIsFoundByItsHardware(t *testing.T) {
 		{device("U:600x1024p-0", "mtk-pmic-keys", "fts_ts", "mtk-tpd"), "ivy"},
 		{device("U:600x1024p-0", "mtk-pmic-keys", "mtk-tpd"), "ivy"},
 		{device("U:480x800p-0", "mtk-pmic-keys", "mtk-tpd"), "cube"},
+		{device("U:480x800p-0", "mtk-pmic-keys", "fts_ts", "mtk-tpd", "odm:gpio-keys",
+			"heliosbase-status"), "helios"},
 	} {
 		b, err := Resolve(fakeProps{}, c.files)
 		if err != nil || b.Name != c.want {
@@ -58,8 +60,11 @@ func TestEachBoardIsFoundByItsHardware(t *testing.T) {
 func TestNoTwoBoardsShareTheirHardware(t *testing.T) {
 	for i, a := range boards {
 		for _, b := range boards[i+1:] {
-			if a.PanelWidth == b.PanelWidth && a.PanelHeight == b.PanelHeight &&
-				a.hasTouch(b.Touch) && a.SoundCard == b.SoundCard {
+			aw, ah := a.fbSize()
+			bw, bh := b.fbSize()
+			if aw == bw && ah == bh &&
+				a.hasTouch(b.Touch) && a.SoundCard == b.SoundCard &&
+				len(a.Requires) == len(b.Requires) {
 				t.Errorf("%s and %s cannot be told apart", a.Name, b.Name)
 			}
 		}

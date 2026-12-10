@@ -37,15 +37,10 @@ func systemMount(d *adb.Device) (string, error) {
 
 // remount,rw succeeds and does nothing while the block device is BLKROSET; sysfs ro is 0444.
 func Writable(d *adb.Device) (restore func() error, err error) {
-	slot, err := d.Getprop(prop.SlotSuffix)
+	part, dynamic, err := systemPartition(d)
 	if err != nil {
 		return nil, err
 	}
-	dir, err := ByName(d)
-	if err != nil {
-		return nil, err
-	}
-	part := dir + "/system" + slot
 
 	mount, err := systemMount(d)
 	if err != nil {
@@ -62,9 +57,23 @@ func Writable(d *adb.Device) (restore func() error, err error) {
 		return nil, fmt.Errorf("%s did not become writable", mount)
 	}
 
+	// A dynamic partition is built full: only ext4's reserve is free.
+	var reserve *ext4Reserve
+	if dynamic {
+		reserve, err = releaseReserve(d, part)
+		if err != nil {
+			_, _ = d.Shell("mount -o remount,ro " + mount)
+			_, _ = d.Shell("blockdev --setro " + part)
+			return nil, err
+		}
+	}
+
 	return func() error {
 		// The remount can report busy while writes are outstanding.
 		_, _ = d.Shell("sync")
+		if reserve != nil {
+			_, _ = d.Shell("echo " + reserve.value + " > " + reserve.path)
+		}
 		if _, err := d.Shell("mount -o remount,ro " + mount); err != nil {
 			return fmt.Errorf("remounting %s read-only: %w", mount, err)
 		}
@@ -83,4 +92,45 @@ func isWritable(d *adb.Device, mount string) (bool, error) {
 		return false, fmt.Errorf("unreadable mount line: %q", out)
 	}
 	return strings.HasPrefix(fields[3], "rw"), nil
+}
+
+// systemPartition is the system block device, and whether it is a dynamic
+// partition: a device-mapper volume in super with no by-name link of its own.
+func systemPartition(d *adb.Device) (string, bool, error) {
+	slot, err := d.Getprop(prop.SlotSuffix)
+	if err != nil {
+		return "", false, err
+	}
+	if dir, err := ByName(d); err == nil {
+		part := dir + "/system" + slot
+		if _, err := d.Shell("ls " + part); err == nil {
+			return part, false, nil
+		}
+	}
+	part := "/dev/block/mapper/system" + slot
+	if _, err := d.Shell("ls " + part); err == nil {
+		return part, true, nil
+	}
+	return "", false, fmt.Errorf("no system%s partition, by name or in super", slot)
+}
+
+type ext4Reserve struct{ path, value string }
+
+// releaseReserve sets the ext4 reserve of the filesystem on part to nothing
+// and returns what it was.
+func releaseReserve(d *adb.Device, part string) (*ext4Reserve, error) {
+	dev, err := d.Shell("basename $(readlink -f " + part + ")")
+	if err != nil {
+		return nil, fmt.Errorf("resolving %s: %w", part, err)
+	}
+	path := "/sys/fs/ext4/" + strings.TrimSpace(dev) + "/reserved_clusters"
+	value, err := d.Shell("cat " + path)
+	if err != nil {
+		return nil, fmt.Errorf("reading %s: %w", path, err)
+	}
+	r := &ext4Reserve{path: path, value: strings.TrimSpace(value)}
+	if _, err := d.Shell("echo 0 > " + path); err != nil {
+		return nil, fmt.Errorf("releasing %s: %w", path, err)
+	}
+	return r, nil
 }

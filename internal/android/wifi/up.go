@@ -36,6 +36,8 @@ func Up(d *adb.Device, p layout.Paths) error {
 }
 
 // Writing fwpath calls kickstart_driver(): driver init and firmware download over SDIO.
+const fwpath = "/sys/module/wlan/parameters/fwpath"
+
 func loadDriver(d *adb.Device) error {
 	if out, _ := d.Shell(
 		"ls /sys/class/net/" + iface + " 2>/dev/null",
@@ -45,11 +47,14 @@ func loadDriver(d *adb.Device) error {
 		return nil
 	}
 
-	if _, err := d.Shell("echo sta > /sys/module/wlan/parameters/fwpath"); err != nil {
-		return fmt.Errorf("wifi: loading the driver: %w", err)
+	// A board without qcacld's fwpath has its rc power the radio; wait for it.
+	if has, _ := d.Exists(fwpath); has {
+		if _, err := d.Shell("echo sta > " + fwpath); err != nil {
+			return fmt.Errorf("wifi: loading the driver: %w", err)
+		}
 	}
 
-	for range 30 {
+	for range 60 {
 		if out, _ := d.Shell(
 			"ls /sys/class/net/" + iface + " 2>/dev/null",
 		); strings.TrimSpace(

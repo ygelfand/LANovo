@@ -48,8 +48,11 @@ const (
 	WantIoT         = "1.1.0"
 )
 
+// A board flashed with LANovo's own boot image (BootFor), or flashed whole
+// (penghu), keeps that image's command line.
 func PatchesBoot(b board.Board) bool {
-	return b.Name != board.Penghu.Name && b.Name != board.Cube.Name
+	_, published := BootFor(b.Name)
+	return b.Name != board.Penghu.Name && !published
 }
 
 func Preflight(d *adb.Device, boardName string) ([]Check, error) {
@@ -57,8 +60,8 @@ func Preflight(d *adb.Device, boardName string) ([]Check, error) {
 	if err != nil && boardName != "" {
 		return nil, err
 	}
-	if err == nil && b.Name == board.Cube.Name {
-		return cubePreflight(d, b)
+	if _, published := BootFor(b.Name); err == nil && published {
+		return bootImagePreflight(d, b)
 	}
 	if err == nil && !PatchesBoot(b) {
 		return lockedPreflight(d, b)
@@ -159,7 +162,7 @@ func Preflight(d *adb.Device, boardName string) ([]Check, error) {
 	return checks, nil
 }
 
-func cubePreflight(d *adb.Device, b board.Board) ([]Check, error) {
+func bootImagePreflight(d *adb.Device, b board.Board) ([]Check, error) {
 	root, err := d.IsRoot()
 	if err != nil {
 		return nil, err
@@ -178,7 +181,7 @@ func cubePreflight(d *adb.Device, b board.Board) ([]Check, error) {
 			Want:  "true",
 			OK:    root,
 			Fatal: true,
-			Fix:   "the recovery patch makes adbd keep root",
+			Fix:   "lanovo install --board " + b.Name + " flashes the boot image that makes adbd keep root",
 		},
 		{
 			Name:  "selinux",
@@ -186,7 +189,7 @@ func cubePreflight(d *adb.Device, b board.Board) ([]Check, error) {
 			Want:  "Permissive",
 			OK:    mode == "Permissive",
 			Fatal: true,
-			Fix:   "the flashed boot image boots permissive",
+			Fix:   "lanovo install sets it",
 		},
 	}, nil
 }

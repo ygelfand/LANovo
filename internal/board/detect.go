@@ -63,9 +63,33 @@ func parseInputs(s string) []string {
 	return names
 }
 
+func (b Board) fbSize() (int, int) {
+	if b.FBWidth != 0 && b.FBHeight != 0 {
+		return b.FBWidth, b.FBHeight
+	}
+	return b.PanelWidth, b.PanelHeight
+}
+
 func (b Board) fits(f Facts) bool {
-	return b.PanelWidth == f.Width && b.PanelHeight == f.Height &&
-		b.hasTouch(f.Inputs) && b.hasSoundCard(f.Inputs)
+	w, h := b.fbSize()
+	return w == f.Width && h == f.Height &&
+		b.hasTouch(f.Inputs) && b.hasSoundCard(f.Inputs) && b.hasRequired(f.Inputs)
+}
+
+func (b Board) hasRequired(inputs []string) bool {
+	return !slices.ContainsFunc(
+		b.Requires,
+		func(name string) bool { return !slices.Contains(inputs, name) },
+	)
+}
+
+// mostSpecific keeps the boards that require the most input devices.
+func mostSpecific(found []Board) []Board {
+	most := 0
+	for _, b := range found {
+		most = max(most, len(b.Requires))
+	}
+	return slices.DeleteFunc(found, func(b Board) bool { return len(b.Requires) < most })
 }
 
 func (b Board) hasTouch(inputs []string) bool {
@@ -91,6 +115,7 @@ func Detect(f Facts) (Board, error) {
 			found = append(found, b)
 		}
 	}
+	found = mostSpecific(found)
 	switch len(found) {
 	case 1:
 		return found[0], nil

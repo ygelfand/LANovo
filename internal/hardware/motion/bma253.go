@@ -36,7 +36,26 @@ type Sensor struct{ dev *i2c.Device }
 
 type Reading struct{ X, Y, Z float64 }
 
-func Open() (*Sensor, i2c.Bus, error) {
+// Accelerometer reads acceleration in g, in the BMA2xx boards' frame.
+type Accelerometer interface {
+	Read() (Reading, error)
+}
+
+var _ Accelerometer = (*Sensor)(nil)
+
+// Open finds a BMA2xx on the bus, or else an MC3416 its kernel driver owns.
+func Open() (Accelerometer, i2c.Bus, error) {
+	s, bus, err := openBMA()
+	if err == nil {
+		return s, bus, nil
+	}
+	if hasMC3416(sysRoot) {
+		return &MC3416{root: sysRoot}, kernelBus{}, nil
+	}
+	return nil, nil, err
+}
+
+func openBMA() (*Sensor, i2c.Bus, error) {
 	for _, addr := range Addresses {
 		dev, bus, err := i2c.Find(buses, addr, identify)
 		if err != nil {

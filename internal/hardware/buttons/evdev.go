@@ -3,6 +3,9 @@ package buttons
 import (
 	"context"
 	"fmt"
+	"log/slog"
+	"os"
+	"strings"
 	"sync"
 
 	"github.com/ygelfand/libcountertop/pkg/input"
@@ -14,10 +17,13 @@ type evdev struct {
 	mu      sync.Mutex
 	devices []*input.Device
 	last    map[Button]bool
+
+	// muteState is board.MicMuteState.
+	muteState string
 }
 
 func watchEvdev() (*evdev, []error) {
-	e := &evdev{last: map[Button]bool{}}
+	e := &evdev{last: map[Button]bool{}, muteState: board.Current().MicMuteState}
 
 	devices, err := input.List()
 	if err != nil {
@@ -40,7 +46,44 @@ func watchEvdev() (*evdev, []error) {
 			break
 		}
 	}
+	if e.muteState != "" {
+		muted, err := readMuted(e.muteState)
+		if err != nil {
+			problems = append(problems, fmt.Errorf("%s: %w", MicMute, err))
+		} else {
+			e.last[MicMute] = muted
+		}
+	}
 	return e, problems
+}
+
+// readMuted reads a mute switch's position: "0" is muted.
+func readMuted(path string) (bool, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	switch strings.TrimSpace(string(b)) {
+	case "0":
+		return true, nil
+	case "1":
+		return false, nil
+	}
+	return false, fmt.Errorf("mute state %q is neither 0 nor 1", b)
+}
+
+// pressed is whether b is down after an event saying value; a mute switch
+// with a state file is read from it instead.
+func (e *evdev) pressed(b Button, value int32) (bool, bool) {
+	if b != MicMute || e.muteState == "" {
+		return value == 1, true
+	}
+	muted, err := readMuted(e.muteState)
+	if err != nil {
+		slog.Warn("reading the mic mute switch failed", "err", err)
+		return false, false
+	}
+	return muted, true
 }
 
 func (e *evdev) State(b Button) (bool, bool) {
@@ -83,7 +126,10 @@ func (e *evdev) watch(ctx context.Context, d *input.Device, emit func(Event)) er
 		}
 
 		b := Button(name)
-		pressed := ev.Value == 1
+		pressed, ok := e.pressed(b, ev.Value)
+		if !ok {
+			continue
+		}
 
 		e.mu.Lock()
 		if was, known := e.last[b]; known && was == pressed {

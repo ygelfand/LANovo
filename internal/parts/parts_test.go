@@ -64,6 +64,24 @@ func TestRC(t *testing.T) {
 			absent: []string{
 				"lanovo_camera", "lanovo_camserver", "lanovo_camhal",
 				"property:ro.board.platform=mt8167",
+				"LD_PRELOAD /data/misc/lanovo/lib/liblanovo-shim.so",
+			},
+		},
+		{
+			name:   "android 10 user build",
+			paths:  board.Helios.Paths(),
+			camera: false,
+			want: []string{
+				"service lanovod /data/misc/lanovo/bin/lanovod run",
+				"service lanovo_surface /data/misc/lanovo/bin/lanovo-surface",
+				"    seclabel u:r:init:s0\n    setenv LD_PRELOAD /data/misc/lanovo/lib/liblanovo-shim.so\n" +
+					"    socket lanovo-surface",
+				"on post-fs-data && property:ro.product.device=Helios\n" +
+					"    stop wpa_supplicant\n    start lanovo_helios",
+			},
+			absent: []string{
+				"lanovo_camera", "lanovo_camserver", "lanovo_camhal",
+				"/sys/fs/selinux/enforce",
 			},
 		},
 	}
@@ -101,6 +119,7 @@ func TestCarriedLeavesTheBootImageRC(t *testing.T) {
 		{name: "system", board: board.Blueberry, wantRC: true, wantCamera: true},
 		{name: "data", board: board.Penghu, wantRC: false, wantCamera: true},
 		{name: "data without a camera", board: board.Cube, wantRC: false, wantCamera: false},
+		{name: "android 10 user build", board: board.Helios, wantRC: false, wantCamera: false},
 	} {
 		paths := tt.board.Paths()
 		carried, err := Carried(tt.board)
@@ -196,6 +215,41 @@ func TestTheCodecDriverIsCarriedToMediaTekBoardsAndStartsNothing(t *testing.T) {
 		return
 	}
 	t.Error("the codec driver is not carried")
+}
+
+func TestAnAndroid10BoardCarriesTheSurfaceShim(t *testing.T) {
+	paths := board.Helios.Paths()
+	if paths.Shim != "/data/misc/lanovo/lib/liblanovo-shim.so" {
+		t.Fatalf("helios shim at %q", paths.Shim)
+	}
+	carried, err := Carried(board.Helios)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		Surface.Name: paths.Surface,
+		MTKDrvb.Name: paths.MTKDrvb,
+		Shim.Name:    paths.Shim,
+	}
+	for _, p := range carried {
+		path, ok := want[p.Name]
+		if !ok {
+			t.Errorf("helios carries %s at %s, which it does not need", p.Name, p.Path)
+			continue
+		}
+		if p.Path != path {
+			t.Errorf("%s at %s, want %s", p.Name, p.Path, path)
+		}
+		delete(want, p.Name)
+	}
+	for name := range want {
+		t.Errorf("helios does not carry its %s", name)
+	}
+	for _, b := range board.All() {
+		if b.Name != board.Helios.Name && b.Paths().Shim != "" {
+			t.Errorf("%s carries the Android 10 shim", b.Name)
+		}
+	}
 }
 
 func TestEveryBoardWithACameraCarriesItsHelpers(t *testing.T) {

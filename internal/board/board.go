@@ -44,6 +44,9 @@ type Board struct {
 	PanelWidth, PanelHeight int
 	Diagonal                float64
 
+	// fb0's mode, when SurfaceFlinger rotates it into the panel.
+	FBWidth, FBHeight int
+
 	Motion bool
 
 	MicMutesCamera bool
@@ -61,7 +64,9 @@ type Board struct {
 
 	Mounted int
 
-	Touch     []string
+	Touch []string
+	// Requires breaks a tie between boards with the same panel and touch.
+	Requires  []string
 	SoundCard string
 
 	Thermal Thermal
@@ -70,11 +75,23 @@ type Board struct {
 
 	Keys map[uint16]string
 
+	// MicMuteState holds the mute switch's position ("0" muted) when its key
+	// only reports flips.
+	MicMuteState string
+
+	// TapThreshold is written to the MC3XXX driver's active_th.
+	TapThreshold int
+
 	Amp, MicADC *Chip
+
+	// DigitalMics are PDM mics on the SoC: no ADC, 16-bit samples.
+	DigitalMics bool
 
 	AmpPins []int
 
 	SpeakerRoute []Mixer
+
+	MicRoute []Mixer
 
 	SpeakerTuning string
 

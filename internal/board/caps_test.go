@@ -23,6 +23,7 @@ func TestSecureVideo(t *testing.T) {
 		{Opal, true},
 		{Ivy, true},
 		{Penghu, false},
+		{Helios, false},
 		{Board{}, false},
 	}
 	for _, tt := range tests {
