@@ -24,6 +24,7 @@ import (
 	_ "github.com/ygelfand/LANovo/internal/feature/dhcp"
 	_ "github.com/ygelfand/LANovo/internal/feature/diag"
 	_ "github.com/ygelfand/LANovo/internal/feature/discovery"
+	_ "github.com/ygelfand/LANovo/internal/feature/dock"
 	_ "github.com/ygelfand/LANovo/internal/feature/doorbell"
 	_ "github.com/ygelfand/LANovo/internal/feature/drawer"
 	_ "github.com/ygelfand/LANovo/internal/feature/drm"

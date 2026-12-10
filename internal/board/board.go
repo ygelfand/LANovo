@@ -112,6 +112,9 @@ type Board struct {
 
 	SubWidth, SubHeight int
 
+	// ChargeBase is the night light base's USB vendor:product.
+	ChargeBase string
+
 	Root string
 
 	BootImageRC bool
@@ -132,6 +135,7 @@ type Cap uint64
 const (
 	SecureVideo Cap = 1 << iota
 	Camera
+	Dock
 )
 
 func (b Board) Caps() Cap {
@@ -141,6 +145,9 @@ func (b Board) Caps() Cap {
 	}
 	if b.HasCamera() {
 		c |= Camera
+	}
+	if b.ChargeBase != "" {
+		c |= Dock
 	}
 	return c
 }

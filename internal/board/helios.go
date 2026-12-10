@@ -44,6 +44,7 @@ var Helios = Board{
 	MaxFPS:         30,
 	DecodeWidth:    1920,
 	DecodeHeight:   1088,
+	ChargeBase:     "1a86:5722",
 	Root:           "/data/misc/lanovo",
 }
 

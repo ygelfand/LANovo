@@ -43,3 +43,11 @@ func TestSecureVideo(t *testing.T) {
 		t.Errorf("Penghu.Has(0) = false, want true")
 	}
 }
+
+func TestOnlyTheClockHasADock(t *testing.T) {
+	for _, b := range boards {
+		if got, want := b.Has(Dock), b.Name == "helios"; got != want {
+			t.Errorf("%s.Has(Dock) = %v, want %v", b.Name, got, want)
+		}
+	}
+}
