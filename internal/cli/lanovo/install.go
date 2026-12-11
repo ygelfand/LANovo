@@ -12,6 +12,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/host/prompt"
 	"github.com/ygelfand/libcountertop/pkg/host/wifisetup"
 
+	"github.com/ygelfand/LANovo/internal/android/wifi"
 	"github.com/ygelfand/LANovo/internal/host/takeover"
 	"github.com/ygelfand/LANovo/internal/layout"
 )
@@ -223,6 +224,9 @@ func newInstallCmd() *cobra.Command {
 			}
 
 			if err := takeover.WriteName(d, chosen); err != nil {
+				return err
+			}
+			if err := wifi.EnsureConfig(d); err != nil {
 				return err
 			}
 			fmt.Fprintf(out, "  %-18s %s\n", "name", styleDone.Render(chosen))
