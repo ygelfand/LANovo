@@ -6,10 +6,13 @@ import (
 	"net/http"
 	"os"
 	"sync"
+	"time"
 
 	"github.com/ygelfand/LANovo/internal/feature/message"
 
 	"github.com/ygelfand/libcountertop/pkg/audio/resample"
+	"github.com/ygelfand/libcountertop/pkg/audio/timed"
+	sharedvolume "github.com/ygelfand/libcountertop/pkg/audio/volume"
 	"github.com/ygelfand/libcountertop/pkg/display/surface"
 	"github.com/ygelfand/libcountertop/pkg/display/video"
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
@@ -26,6 +29,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/config"
 	"github.com/ygelfand/LANovo/internal/feature/clock"
 	"github.com/ygelfand/LANovo/internal/feature/dhcp"
+	"github.com/ygelfand/LANovo/internal/feature/media"
 	"github.com/ygelfand/LANovo/internal/feature/playout"
 	"github.com/ygelfand/LANovo/internal/feature/volume"
 	"github.com/ygelfand/LANovo/internal/feature/web"
@@ -124,6 +128,12 @@ func build() *castreceiver.Receiver {
 				return clock.Get().Synced.Listen(func(sharedclock.Sync) { do() })
 			},
 			Volume: mediaVolume{},
+			GroupOutput: timed.NewOutput("cast group", groupSink{speaker.Get()}, timed.Controls{
+				Volume: sharedvolume.For(volume.Get(), config.StreamMedia),
+				Media:  media.Get(),
+			}),
+			GroupTurns: speaker.Sound().Backgrounds(),
+			GroupMedia: media.Get(),
 			Video: func() playback.Target {
 				return video.Target(display.Get(), board.Current().MaxFPS)
 			},
@@ -158,6 +168,11 @@ func nameservers() []string {
 	}
 	return nil
 }
+
+type groupSink struct{ p *speaker.Speaker }
+
+func (s groupSink) Attach(r timed.Renderer)    { s.p.Attach(r) }
+func (s groupSink) FrameAt(t time.Time) uint64 { return s.p.Engine().FrameAt(t) }
 
 type mediaVolume struct{}
 
