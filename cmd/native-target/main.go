@@ -12,8 +12,6 @@ import (
 	"github.com/ygelfand/LANovo/internal/board"
 )
 
-// native-target [board] prints the native API one board's helpers build for;
-// native-target -all prints every API lanovod carries helpers for.
 func main() {
 	if len(os.Args) > 2 {
 		fmt.Fprintln(os.Stderr, "usage: native-target [-all | board]")

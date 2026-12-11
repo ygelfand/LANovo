@@ -19,7 +19,7 @@ LANovo detects the model itself.
 | **Codename** | blueberry | amber | ivy | opal | penghu | cube | helios |
 | **Status** | Supported | Supported | Supported | Supported | Supported | Supported | Supported |
 | **Screen** | 10.1", 1920 × 1200 | 8", 1280 × 800 | 7", 1024 × 600 | 8", 1280 × 800 | 8", 1280 × 800 | 4", 800 × 480 | 4", 800 × 480 |
-| **Rotation** | Automatic | Automatic | Landscape | Landscape | Automatic | Landscape | Automatic |
+| **Rotation** | Automatic | Automatic | Landscape | Landscape | Automatic | Automatic | Automatic |
 | **Camera** | Yes | Yes | Yes | Yes | Yes | No | No |
 
 ## Smart Display 10 (blueberry)
@@ -63,8 +63,8 @@ The ThinkSmart View is flashed differently: whole over EDL, with LANovo's boot i
 
 ## Lenovo Smart Clock (cube)
 
-MediaTek, like the Smart Display 7, with a 4-inch screen and a mini layout. Landscape only, no
-camera. Presence only notices a hand within about 10 cm of the clock.
+MediaTek, like the Smart Display 7, with a 4-inch screen and a mini layout. Rotation is automatic;
+no camera. Presence only notices a hand within about 10 cm of the clock.
 
 <Aside type="note">
 The Smart Clock is installed differently: `lanovo` flashes it from fastboot. See
@@ -84,8 +84,8 @@ Like the Smart Clock, the Smart Clock 2 is installed from fastboot. See
 On the Smart Clock 2:
 
 - **Charging base.** Its night light is a light in Home Assistant, and it flashes while an alarm or
-  timer rings. **Charging** shows a phone on the pad, and **Docked** whether the clock sits on the
-  base.
+  timer rings unless **Flash night light for alarms** is off. **Charging** shows a phone on the pad,
+  and **Docked** whether the clock sits on the base.
 - **Tap on top.** A firm knock snoozes a ringing alarm, and otherwise stops a timer, an answer or
   music, like saying "stop".
 - **Light, presence and rotation** come from the clock's STK3x1x and MC3416. Some clocks were built
