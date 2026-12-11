@@ -66,6 +66,22 @@ func TestRC(t *testing.T) {
 				"property:ro.board.platform=mt8167",
 			},
 		},
+		{
+			name:   "android 10 user build",
+			paths:  board.Helios.Paths(),
+			camera: false,
+			want: []string{
+				"service lanovod /data/misc/lanovo/bin/lanovod run",
+				"service lanovo_surface /data/misc/lanovo/bin/lanovo-surface",
+				"    seclabel u:r:init:s0\n    socket lanovo-surface",
+				"on post-fs-data && property:ro.product.device=Helios\n" +
+					"    stop wpa_supplicant\n    start lanovo_helios",
+			},
+			absent: []string{
+				"lanovo_camera", "lanovo_camserver", "lanovo_camhal",
+				"/sys/fs/selinux/enforce",
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -94,16 +110,17 @@ func TestRC(t *testing.T) {
 func TestCarriedLeavesTheBootImageRC(t *testing.T) {
 	for _, tt := range []struct {
 		name       string
-		paths      layout.Paths
-		camera     bool
+		board      board.Board
 		wantRC     bool
 		wantCamera bool
 	}{
-		{name: "system", paths: board.Blueberry.Paths(), camera: true, wantRC: true, wantCamera: true},
-		{name: "data", paths: board.Penghu.Paths(), camera: true, wantRC: false, wantCamera: true},
-		{name: "data without a camera", paths: board.Cube.Paths(), camera: false, wantRC: false, wantCamera: false},
+		{name: "system", board: board.Blueberry, wantRC: true, wantCamera: true},
+		{name: "data", board: board.Penghu, wantRC: false, wantCamera: true},
+		{name: "data without a camera", board: board.Cube, wantRC: false, wantCamera: false},
+		{name: "android 10 user build", board: board.Helios, wantRC: false, wantCamera: false},
 	} {
-		carried, err := Carried(tt.paths, tt.camera)
+		paths := tt.board.Paths()
+		carried, err := Carried(tt.board)
 		if err != nil {
 			t.Fatalf("Carried(%s) = %v", tt.name, err)
 		}
@@ -112,8 +129,8 @@ func TestCarriedLeavesTheBootImageRC(t *testing.T) {
 		for _, p := range carried {
 			if p.Name == InitRC.Name {
 				hasRC = true
-				if p.Path != tt.paths.InitRC {
-					t.Errorf("Carried(%s) rc at %q, want %q", tt.name, p.Path, tt.paths.InitRC)
+				if p.Path != paths.InitRC {
+					t.Errorf("Carried(%s) rc at %q, want %q", tt.name, p.Path, paths.InitRC)
 				}
 			}
 			if p.Name == Camera.Name || p.Name == CamShim.Name {
@@ -169,8 +186,7 @@ func TestReplaceLeavesAnExistingDirectoryAlone(t *testing.T) {
 }
 
 func TestTheCodecDriverIsCarriedToMediaTekBoardsAndStartsNothing(t *testing.T) {
-	paths := board.Cube.Paths()
-	carried, err := Carried(paths, false)
+	carried, err := Carried(board.Cube)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,4 +213,47 @@ func TestTheCodecDriverIsCarriedToMediaTekBoardsAndStartsNothing(t *testing.T) {
 		return
 	}
 	t.Error("the codec driver is not carried")
+}
+
+func TestHeliosCarriesOnlyItsSurfaceHelperAndCodec(t *testing.T) {
+	paths := board.Helios.Paths()
+	carried, err := Carried(board.Helios)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		Surface.Name: paths.Surface,
+		MTKDrvb.Name: paths.MTKDrvb,
+	}
+	for _, p := range carried {
+		path, ok := want[p.Name]
+		if !ok {
+			t.Errorf("helios carries %s at %s, which it does not need", p.Name, p.Path)
+			continue
+		}
+		if p.Path != path {
+			t.Errorf("%s at %s, want %s", p.Name, p.Path, path)
+		}
+		delete(want, p.Name)
+	}
+	for name := range want {
+		t.Errorf("helios does not carry its %s", name)
+	}
+}
+
+func TestEveryBoardWithACameraCarriesItsHelpers(t *testing.T) {
+	for _, b := range board.All() {
+		carried, err := Carried(b)
+		if err != nil {
+			t.Fatal(err)
+		}
+		has := map[string]bool{}
+		for _, p := range carried {
+			has[p.Name] = true
+		}
+		if has[Camera.Name] != (b.CameraWidth > 0) || has[CamShim.Name] != (b.CameraWidth > 0) {
+			t.Errorf("%s: camera parts %v/%v with a %dpx camera",
+				b.Name, has[Camera.Name], has[CamShim.Name], b.CameraWidth)
+		}
+	}
 }

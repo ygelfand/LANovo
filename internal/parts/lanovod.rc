@@ -58,6 +58,14 @@ service lanovo_mediacodec /vendor/bin/hw/android.hardware.media.omx@1.0-service
     setenv LD_LIBRARY_PATH {{.CodecLib}}:/vendor/lib
     disabled
 
+# Before wlan_assistant hands the driver its nvram, the driver makes up a MAC that changes every boot.
+service lanovo_helios /system/bin/sh -c "n=0; while [ $$n -lt 60 ]; do [ -e /sys/class/net/wlan0 ] || ! [ -c /dev/wmtWifi ] || ! getprop vendor.mtk.nvram.ready | grep -q 1 || { sleep 1; echo 1 > /dev/wmtWifi; }; ip rule show | grep -q '^9000:' || ip rule add pref 9000 lookup main; ip -6 rule show | grep -q '^9000:' || ip -6 rule add pref 9000 lookup main; setprop service.bootanim.exit 1; setprop ctl.stop bootanim; sleep 2; n=$$((n+1)); done"
+    user root
+    group root
+    seclabel u:r:su:s0
+    disabled
+    oneshot
+
 service lanovo_wlan /system/bin/sh -c "n=0; while [ ! -e /sys/class/net/wlan0 ] && [ $$n -lt 12 ]; do sleep 5; n=$$((n+1)); echo lanovo_wlan: load try $$n > /dev/kmsg; insmod /vendor/lib/modules/qca_cld/qca_cld_wlan.ko; done"
     user root
     group root
@@ -182,6 +190,10 @@ on post-fs-data && property:ro.board.platform=msm8x53
 on post-fs-data && property:ro.product.device=mt8167s_som
     stop mediacodec
     start lanovo_mediacodec
+
+on post-fs-data && property:ro.product.device=Helios
+    stop wpa_supplicant
+    start lanovo_helios
 
 on boot && property:ro.lanovo.board=cube
     write /sys/module/musb_hdrc/parameters/musb_force_on 1

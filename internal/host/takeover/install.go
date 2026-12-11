@@ -109,12 +109,54 @@ func installData(d *adb.Device, binary []byte, b board.Board, paths layout.Paths
 		return res, fmt.Errorf("installing %s: %w", paths.Binary, err)
 	}
 	res.Steps = append(res.Steps, Step{What: parts.Lanovod.Name, Note: paths.Binary})
+	if writesRC(b) {
+		settles, note, err := installRC(d, b, paths)
+		if err != nil {
+			return res, err
+		}
+		res.Settles = settles
+		res.Steps = append(res.Steps, Step{What: parts.InitRC.Name, Note: note})
+		return res, nameBoard(d, b)
+	}
 	note := paths.InitRC
 	if b.BootImageRC {
 		note += " in the boot image"
 	}
 	res.Steps = append(res.Steps, Step{What: parts.InitRC.Name, Note: note})
 	return res, nameBoard(d, b)
+}
+
+func writesRC(b board.Board) bool {
+	img, published := BootFor(b.Name)
+	return !b.BootImageRC && (!published || !img.Recovery)
+}
+
+func installRC(d *adb.Device, b board.Board, paths layout.Paths) (bool, string, error) {
+	rc, err := parts.RC(paths, b.HasCamera())
+	if err != nil {
+		return false, "", err
+	}
+	existing, _ := d.ReadFile(paths.InitRC)
+	if bytes.Equal(bytes.TrimSpace(existing), bytes.TrimSpace(rc)) {
+		return false, paths.InitRC + " unchanged", nil
+	}
+
+	restore, err := Writable(d)
+	if err != nil {
+		return false, "", err
+	}
+	werr := d.WriteFile(paths.InitRC, rc, parts.InitRC.Mode)
+	if werr == nil {
+		// /system/etc/init is labelled system_file.
+		_, werr = d.Shell("restorecon " + paths.InitRC)
+	}
+	if err := restore(); err != nil && werr == nil {
+		werr = err
+	}
+	if werr != nil {
+		return false, "", fmt.Errorf("installing %s: %w", paths.InitRC, werr)
+	}
+	return true, paths.InitRC, nil
 }
 
 func nameBoard(d *adb.Device, b board.Board) error {

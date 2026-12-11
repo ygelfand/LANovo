@@ -12,8 +12,9 @@ import (
 )
 
 type mediatek struct {
-	chip *board.Chip
-	both bool
+	chip   *board.Chip
+	both   bool
+	routes []board.Mixer
 
 	mu     sync.Mutex
 	tables mtkaudio.Tables
@@ -21,9 +22,11 @@ type mediatek struct {
 	dB     float64
 }
 
-func newMediatek(b board.Board) *mediatek { return &mediatek{chip: b.Amp, both: b.Stereo} }
+func newMediatek(b board.Board) *mediatek {
+	return &mediatek{chip: b.Amp, both: b.Stereo, routes: b.SpeakerRoute}
+}
 
-func (m *mediatek) route() []board.Mixer { return nil }
+func (m *mediatek) route() []board.Mixer { return m.routes }
 
 func (m *mediatek) stereo() bool { return m.both }
 

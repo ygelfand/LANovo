@@ -66,4 +66,9 @@ var (
 		func() *storage.Store[Config] { return store().Store },
 		func(c *Config) *Speaker { return &c.Speaker },
 	)
+
+	DockSection = storage.Bind(
+		func() *storage.Store[Config] { return store().Store },
+		func(c *Config) *Dock { return &c.Dock },
+	)
 )

@@ -41,7 +41,7 @@ func newInstallCmd() *cobra.Command {
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			ctx, out := cmd.Context(), cmd.OutOrStdout()
 
-			if err := cubeTakeover(ctx, out, boardName, bootImage, yes); err != nil {
+			if err := bootTakeover(ctx, out, boardName, bootImage, yes); err != nil {
 				return err
 			}
 
@@ -268,7 +268,7 @@ func newInstallCmd() *cobra.Command {
 
 	c.Flags().StringVar(&binary, "binary", "", "install this lanovod rather than the one built in")
 	c.Flags().
-		StringVar(&bootImage, "boot-image", "", "flash this recovery boot image rather than the published one (cube)")
+		StringVar(&bootImage, "boot-image", "", "flash this boot image rather than the published one (cube, helios)")
 	nameFlag(c, &name)
 	c.Flags().BoolVar(&yes, "yes", false, "do not ask before installing")
 	c.Flags().BoolVar(&noBoot, "no-boot-patch", false, "leave the boot command line alone")

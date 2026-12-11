@@ -20,6 +20,8 @@ var (
 	_ Sensor = (*LTR578)(nil)
 )
 
+var sysRoot = "/"
+
 func Open() (Sensor, i2c.Bus, error) {
 	s, bus, err := open(vcnl4200Buses, vcnl4200Address, isVCNL4200,
 		func(d *i2c.Device) (Sensor, error) { return AttachVCNL4200(d) })
@@ -30,6 +32,13 @@ func Open() (Sensor, i2c.Bus, error) {
 		func(d *i2c.Device) (Sensor, error) { return AttachLTR578(d) })
 	if lerr == nil {
 		return s, bus, nil
+	}
+	if hasSTK3x1x(sysRoot) {
+		stk, serr := AttachSTK3x1x(sysRoot)
+		if serr == nil {
+			return stk, kernelBus{stk}, nil
+		}
+		lerr = errors.Join(lerr, serr)
 	}
 	return nil, nil, errors.Join(err, lerr)
 }

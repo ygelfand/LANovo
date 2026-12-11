@@ -12,7 +12,7 @@ Unlock the display using the community guide for its model before installing LAN
 - A supported [display](/start/devices/)
 - A computer running macOS, Linux or Windows
 - A USB cable
-- **Android platform-tools** (`adb`, and `fastboot` for the Smart Clock)
+- **Android platform-tools** (`adb`, and `fastboot` for the Smart Clocks)
   - macOS: `brew install --cask android-platform-tools`
   - Debian or Ubuntu: `sudo apt install android-sdk-platform-tools`
   - Other: [download from Google](https://developer.android.com/tools/releases/platform-tools)
@@ -28,8 +28,8 @@ Unlock the display using the community guide for its model before installing LAN
    [Smart Display 8/10](https://xdaforums.com/t/lenovo-smart-display-8-10-amber-blueberry-avb-bootloader-unlock-firmware.4472049/)
    (also for the JBL Link View) or the
    [Smart Display 7](https://xdaforums.com/t/cd-17302f-lenovo-smart-display-7-ivy-avb-bootloader-unlock-firmware.4472041/).
-   For the ThinkSmart View or the Smart Clock, follow [ThinkSmart View](#thinksmart-view) or
-   [Smart Clock](#smart-clock) below instead.
+   For the ThinkSmart View or a Smart Clock, follow [ThinkSmart View](#thinksmart-view),
+   [Smart Clock](#smart-clock) or [Smart Clock 2](#smart-clock-2) below instead.
 
    Alternatively, unlock the bootloader in Chrome or Edge with the community
    [Android Things Unlocker](https://android-things-unlocker.vercel.app/), then flash the debug
@@ -116,5 +116,77 @@ instead. There's no debug firmware to flash.
 4. Unplug the clock and go on to [install](/start/install/#smart-clock).
 
 </Steps>
+
+## Smart Clock 2
+
+The Smart Clock 2 has no `adb` until LANovo is installed, so, as on the Smart Clock, `lanovo`
+takes it over from fastboot. Its bootloader can't be unlocked from fastboot, though, so unlock it
+once with [mtkclient](https://github.com/bkerler/mtkclient). That needs a USB lead to the clock's
+debug pads; the community [Smart Clock 2 guide](https://github.com/ThomasPrior/LenovoSmartClock2)
+shows where they are and how to put the clock in BROM mode.
+
+<Aside type="caution">
+Back the whole clock up with mtkclient first, and keep the backup. It's the only way back to the
+stock firmware.
+</Aside>
+
+<Steps>
+
+1. With the clock in BROM mode, back it up:
+
+   ```sh
+   mtk rl backup
+   ```
+
+   Then check whether adb was locked at the factory:
+
+   ```sh
+   xxd -s 0x88 -l 2 backup/proinfo.bin
+   ```
+
+   `0000` is fine. `6e6f` (`no`) means it's locked: clear it as in
+   [adb locked at the factory](#adb-locked-at-the-factory) before you install.
+
+2. Put it in BROM mode again, and unlock it:
+
+   ```sh
+   mtk e metadata,userdata,md_udc
+   mtk da seccfg unlock
+   mtk reset
+   ```
+
+   This erases the clock's data, the same as a factory reset.
+
+3. Check it: hold both volume keys while plugging the clock in, pick **Fastboot Mode** (volume up
+   moves, volume down picks), then run:
+
+   ```sh
+   fastboot getvar unlocked
+   fastboot getvar secure
+   ```
+
+   You should see `unlocked: yes` and `secure: no`.
+
+4. Unplug the clock and go on to [install](/start/install/#smart-clock-2).
+
+</Steps>
+
+### adb locked at the factory
+
+Some Smart Clock 2s (seen on part number ZA970062US) leave the factory with adb locked in their
+`proinfo` partition. Lenovo's Android then turns root adb back off after LANovo's boot image turns
+it on, so the install stops with `has adb locked in its proinfo`. Clear the lock once, with the
+clock in BROM mode:
+
+```sh
+cp backup/proinfo.bin proinfo-clear.bin
+printf '\0\0' | dd of=proinfo-clear.bin bs=1 seek=136 conv=notrunc
+mtk w proinfo proinfo-clear.bin
+mtk reset
+```
+
+That empties the two bytes at `0x88`, as on clocks that aren't locked, and changes nothing else.
+Then run the [install](/start/install/#smart-clock-2) again. To undo it, write the backup back
+with `mtk w proinfo backup/proinfo.bin`.
 
 Next: [install](/start/install/).

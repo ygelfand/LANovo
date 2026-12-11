@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 	"time"
 
 	"charm.land/bubbles/v2/progress"
@@ -16,12 +17,26 @@ import (
 	"github.com/ygelfand/LANovo/internal/host/takeover"
 )
 
-func cubeTakeover(ctx context.Context, out io.Writer, name, bootImage string, yes bool) error {
-	if name != "cube" {
+func bootTakeover(ctx context.Context, out io.Writer, name, bootImage string, yes bool) error {
+	imgs := takeover.BootsFor(name)
+	if len(imgs) == 0 {
 		return nil
 	}
+	if imgs[0].Recovery {
+		return cubeTakeover(ctx, out, name, imgs[0], bootImage, yes)
+	}
+	return flashBoot(ctx, out, name, imgs, bootImage, yes)
+}
 
-	clock, err := enterRecovery(ctx, out, bootImage, yes)
+func cubeTakeover(
+	ctx context.Context,
+	out io.Writer,
+	name string,
+	img takeover.Image,
+	bootImage string,
+	yes bool,
+) error {
+	clock, err := enterRecovery(ctx, out, name, img, bootImage, yes)
 	if err != nil {
 		return err
 	}
@@ -50,40 +65,20 @@ func cubeTakeover(ctx context.Context, out io.Writer, name, bootImage string, ye
 func enterRecovery(
 	ctx context.Context,
 	out io.Writer,
+	name string,
+	img takeover.Image,
 	bootImage string,
 	yes bool,
 ) (*adb.Device, error) {
-	fmt.Fprintf(
-		out,
-		"  %s\n",
-		styleDetail.Render("hold volume up and plug in the clock to enter fastboot"),
-	)
-	fb, err := fastboot.WaitForDevice(ctx, serial)
+	image, err := bootImageFor(ctx, out, name, img, bootImage)
+	if err != nil {
+		return nil, err
+	}
+	fb, _, err := readyFastboot(ctx, out, name, []takeover.Image{img}, img.Fastboot, true, yes)
 	if err != nil {
 		return nil, err
 	}
 	clock := fb.Serial()
-
-	checks, err := takeover.FastbootChecks(fb)
-	if err != nil {
-		return nil, err
-	}
-	if blocked := takeover.BlockedExcept(checks); len(blocked) > 0 {
-		for _, c := range blocked {
-			fmt.Fprintf(out, "  %-18s %s  %s\n", c.Name, c.Got, styleDetail.Render(c.Fix))
-		}
-		return nil, fmt.Errorf("the bootloader is not ready")
-	}
-
-	if err := confirmCube(ctx, out, clock, yes, "Flash %s?"); err != nil {
-		return nil, err
-	}
-
-	image, from, err := resolveBootImage(ctx, out, bootImage)
-	if err != nil {
-		return nil, err
-	}
-	fmt.Fprintf(out, "  %-18s %s\n", "boot image", styleDetail.Render(from))
 
 	part, err := takeover.FlashRecovery(ctx, fb, image)
 	if err != nil {
@@ -97,6 +92,192 @@ func enterRecovery(
 	)
 
 	return waitForRecovery(ctx, clock)
+}
+
+func flashBoot(
+	ctx context.Context,
+	out io.Writer,
+	name string,
+	imgs []takeover.Image,
+	bootImage string,
+	yes bool,
+) error {
+	hint, ask := imgs[0].Fastboot, true
+	var img takeover.Image
+	var image []byte
+	d, err := boardOnAdb(name, imgs[0])
+	if err != nil {
+		return err
+	}
+	if d != nil {
+		img, image, err = imageOnAdb(ctx, out, d, name, imgs, bootImage)
+		if err != nil {
+			return err
+		}
+		if err := confirmCube(ctx, out, d.Serial(), yes, "Flash %s?"); err != nil {
+			return err
+		}
+		ask = false
+		fmt.Fprintf(out, "  %-18s %s\n", "fastboot", styleDetail.Render("rebooting "+d.Serial()))
+		if err := d.Reboot("bootloader"); err != nil {
+			return err
+		}
+		hint = ""
+	}
+	fb, picked, err := readyFastboot(ctx, out, name, imgs, hint, ask, yes)
+	if err != nil {
+		return err
+	}
+	switch {
+	case image == nil:
+		if image, err = bootImageFor(ctx, out, name, picked, bootImage); err != nil {
+			return err
+		}
+	case picked.SHA256 != img.SHA256:
+		return fmt.Errorf("%s's bootloader is from firmware %s, but Android is %s",
+			fb.Serial(), picked.Firmware, img.Firmware)
+	}
+	clock := fb.Serial()
+	if err := takeover.FlashBoot(ctx, fb, image); err != nil {
+		return err
+	}
+	serial = clock
+	fmt.Fprintf(out, "  %-18s %s\n", "flashed",
+		styleDone.Render(clock+" boot and vbmeta, rebooting"))
+
+	d, err = waitForAdb(ctx, clock)
+	if err != nil {
+		return err
+	}
+	// On a reinstall sys.boot_completed never comes once lanovod takes over.
+	if err := waitSettled(ctx, d); err != nil {
+		return err
+	}
+	if takeover.ADBLocked(d) {
+		return fmt.Errorf("%s has adb locked in its proinfo, so it can't have root adb; "+
+			"clear it with mtkclient: %s", clock, takeover.ProinfoGuide)
+	}
+	fmt.Fprintf(out, "  %-18s %s\n", "android", styleDone.Render("up with adb"))
+	return nil
+}
+
+func imageOnAdb(
+	ctx context.Context,
+	out io.Writer,
+	d *adb.Device,
+	name string,
+	imgs []takeover.Image,
+	bootImage string,
+) (takeover.Image, []byte, error) {
+	incremental, err := d.Getprop("ro.build.version.incremental")
+	if err != nil {
+		return takeover.Image{}, nil, err
+	}
+	img, ok := takeover.ForFirmware(imgs, incremental)
+	if !ok {
+		return takeover.Image{}, nil, fmt.Errorf("%s runs %s; LANovo's %s images are for %s",
+			d.Serial(), strings.TrimSpace(incremental), name, takeover.Firmwares(imgs))
+	}
+	image, err := bootImageFor(ctx, out, name, img, bootImage)
+	return img, image, err
+}
+
+func boardOnAdb(name string, img takeover.Image) (*adb.Device, error) {
+	if serial != "" {
+		if overNetwork(serial) {
+			return nil, fmt.Errorf("%s is on adb over the network; flashing needs the %s on USB",
+				serial, name)
+		}
+		d, err := adb.Attach(serial)
+		if err != nil {
+			return nil, nil
+		}
+		product, err := d.Getprop("ro.product.device")
+		if err != nil {
+			return nil, err
+		}
+		if !img.Fits(product) {
+			return nil, fmt.Errorf("%s is a %s, not a %s", d.Serial(), product, name)
+		}
+		return d, nil
+	}
+
+	infos, err := adb.List()
+	if err != nil {
+		return nil, err
+	}
+	var fits []string
+	for _, i := range infos {
+		if overNetwork(i.Serial) {
+			continue
+		}
+		if img.Product != "" && i.Product == img.Product ||
+			img.Product == "" && img.Fits(i.Product) {
+			fits = append(fits, i.Serial)
+		}
+	}
+	switch len(fits) {
+	case 0:
+		return nil, nil
+	case 1:
+		return adb.Attach(fits[0])
+	}
+	return nil, fmt.Errorf("%d %s boards on adb, name one with --serial: %s",
+		len(fits), name, strings.Join(fits, ", "))
+}
+
+func overNetwork(serial string) bool {
+	return strings.Contains(serial, ":") || strings.Contains(serial, "._adb-tls-")
+}
+
+func readyFastboot(
+	ctx context.Context,
+	out io.Writer,
+	name string,
+	imgs []takeover.Image,
+	hint string,
+	ask, yes bool,
+) (*fastboot.Device, takeover.Image, error) {
+	if hint != "" {
+		fmt.Fprintf(out, "  %s\n", styleDetail.Render(hint))
+	}
+	fb, err := fastboot.WaitForDevice(ctx, serial)
+	if err != nil {
+		return nil, takeover.Image{}, err
+	}
+
+	checks, img, err := takeover.FastbootChecks(fb, name, imgs)
+	if err != nil {
+		return nil, takeover.Image{}, err
+	}
+	if blocked := takeover.BlockedExcept(checks); len(blocked) > 0 {
+		for _, c := range blocked {
+			fmt.Fprintf(out, "  %-18s %s  %s\n", c.Name, c.Got, styleDetail.Render(c.Fix))
+		}
+		return nil, takeover.Image{}, fmt.Errorf("the bootloader is not ready")
+	}
+
+	if ask {
+		if err := confirmCube(ctx, out, fb.Serial(), yes, "Flash %s?"); err != nil {
+			return nil, takeover.Image{}, err
+		}
+	}
+	return fb, img, nil
+}
+
+func bootImageFor(
+	ctx context.Context,
+	out io.Writer,
+	name string,
+	img takeover.Image,
+	bootImage string,
+) ([]byte, error) {
+	image, from, err := resolveBootImage(ctx, out, name, img, bootImage)
+	if err != nil {
+		return nil, err
+	}
+	fmt.Fprintf(out, "  %-18s %s\n", "boot image", styleDetail.Render(from))
+	return image, nil
 }
 
 func confirmCube(ctx context.Context, out io.Writer, serial string, yes bool, format string) error {
@@ -115,27 +296,25 @@ func confirmCube(ctx context.Context, out io.Writer, serial string, yes bool, fo
 	return nil
 }
 
-func resolveBootImage(ctx context.Context, out io.Writer, path string) ([]byte, string, error) {
-	img, ok := takeover.BootFor("cube")
+func resolveBootImage(
+	ctx context.Context,
+	out io.Writer,
+	name string,
+	img takeover.Image,
+	path string,
+) ([]byte, string, error) {
 	if path != "" {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return nil, "", err
 		}
-		if ok {
-			if err := img.Verify(path, data); err != nil {
-				return nil, "", err
-			}
+		if err := img.Verify(path, data); err != nil {
+			return nil, "", err
 		}
 		return data, path, nil
 	}
-	if !ok {
-		return nil, "", fmt.Errorf(
-			"no boot image is published for cube; give one with --boot-image",
-		)
-	}
 
-	title := fmt.Sprintf("Fetching the cube boot image (%.1f MB)", float64(img.Size)/(1<<20))
+	title := fmt.Sprintf("Fetching the %s boot image (%.1f MB)", name, float64(img.Size)/(1<<20))
 	return fetchImage(ctx, out, title, img.Resolve)
 }
 
@@ -217,6 +396,39 @@ func (m *fetchModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 func (m *fetchModel) View() tea.View {
 	return tea.NewView(styleTitle.Render(m.title) + "\n\n  " + m.bar.ViewAs(m.at) + "\n")
+}
+
+func waitForAdb(ctx context.Context, serial string) (*adb.Device, error) {
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		if d, err := adb.Attach(serial); err == nil {
+			return d, nil
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-tick.C:
+		}
+	}
+}
+
+func waitSettled(ctx context.Context, d *adb.Device) error {
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		if done, _ := d.Getprop("sys.boot_completed"); done == "1" {
+			return nil
+		}
+		if state, _ := d.Getprop("init.svc.lanovod"); state == "running" {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("%s did not finish booting: %w", d.Serial(), ctx.Err())
+		case <-tick.C:
+		}
+	}
 }
 
 func waitForRecovery(ctx context.Context, serial string) (*adb.Device, error) {

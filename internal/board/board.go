@@ -5,6 +5,7 @@ import (
 	"os"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/bluetooth/hci"
 	"github.com/ygelfand/libcountertop/pkg/media/h264"
@@ -42,6 +43,8 @@ type Board struct {
 	PanelWidth, PanelHeight int
 	Diagonal                float64
 
+	FBWidth, FBHeight int
+
 	Motion bool
 
 	MicMutesCamera bool
@@ -60,6 +63,7 @@ type Board struct {
 	Mounted int
 
 	Touch     []string
+	Requires  []string
 	SoundCard string
 
 	Thermal Thermal
@@ -68,11 +72,18 @@ type Board struct {
 
 	Keys map[uint16]string
 
+	MicMuteState string
+
+	TapThreshold int
+	TapRepeat    time.Duration
+
 	Amp, MicADC *Chip
 
 	AmpPins []int
 
 	SpeakerRoute []Mixer
+
+	MicRoute []Mixer
 
 	SpeakerTuning string
 
@@ -93,12 +104,17 @@ type Board struct {
 
 	SubWidth, SubHeight int
 
+	// USB vendor:product.
+	ChargeBase string
+
 	Root string
 
 	BootImageRC bool
 }
 
 func (b Board) Paths() layout.Paths { return layout.For(b.Root, b.BootImageRC) }
+
+func (b Board) DigitalMics() bool { return b.SoC == MediaTek && b.MicADC == nil }
 
 func (b Board) HasCamera() bool { return b.CameraWidth != 0 }
 
@@ -107,6 +123,7 @@ type Cap uint64
 const (
 	SecureVideo Cap = 1 << iota
 	Camera
+	Dock
 )
 
 func (b Board) Caps() Cap {
@@ -116,6 +133,9 @@ func (b Board) Caps() Cap {
 	}
 	if b.HasCamera() {
 		c |= Camera
+	}
+	if b.ChargeBase != "" {
+		c |= Dock
 	}
 	return c
 }

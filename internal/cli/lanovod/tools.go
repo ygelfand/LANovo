@@ -10,6 +10,6 @@ func newToolsCmd() *cobra.Command {
 			"and for checking a unit after install.",
 	}
 	c.AddCommand(newLightCmd(), newMixerCmd(), newOrientCmd(), newProbeCmd(),
-		newToneCmd(), newMTKAudioCmd())
+		newToneCmd(), newMTKAudioCmd(), newDockCmd())
 	return c
 }
