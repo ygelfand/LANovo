@@ -37,8 +37,6 @@ func (b *fakeBase) Status() (chargebase.Status, error) {
 
 func (b *fakeBase) Close() error { b.closed = true; return nil }
 
-// rig hands out the bases in order, then fails to open any more. Nothing
-// rings unless the test sets ringing.
 func rig(t *testing.T, bases ...*fakeBase) (*Dock, *int) {
 	d, opened, _ := rigRinging(t, bases...)
 	return d, opened
@@ -280,8 +278,10 @@ func TestTheFlashCanBeTurnedOff(t *testing.T) {
 	if !config.Get().Dock.Flash {
 		t.Fatal("the flash is off by default")
 	}
-	d.flashCommand(false)
-	if config.Get().Dock.Flash || d.flash.Get() {
+	if err := controls().Save(Table().MustRow("flash"), "off"); err != nil {
+		t.Fatal(err)
+	}
+	if config.Get().Dock.Flash {
 		t.Fatal("the flash was not turned off")
 	}
 	b.levels = nil

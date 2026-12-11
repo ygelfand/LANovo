@@ -64,7 +64,6 @@ func TestRC(t *testing.T) {
 			absent: []string{
 				"lanovo_camera", "lanovo_camserver", "lanovo_camhal",
 				"property:ro.board.platform=mt8167",
-				"LD_PRELOAD /data/misc/lanovo/lib/liblanovo-shim.so",
 			},
 		},
 		{
@@ -74,8 +73,7 @@ func TestRC(t *testing.T) {
 			want: []string{
 				"service lanovod /data/misc/lanovo/bin/lanovod run",
 				"service lanovo_surface /data/misc/lanovo/bin/lanovo-surface",
-				"    seclabel u:r:init:s0\n    setenv LD_PRELOAD /data/misc/lanovo/lib/liblanovo-shim.so\n" +
-					"    socket lanovo-surface",
+				"    seclabel u:r:init:s0\n    socket lanovo-surface",
 				"on post-fs-data && property:ro.product.device=Helios\n" +
 					"    stop wpa_supplicant\n    start lanovo_helios",
 			},
@@ -217,11 +215,8 @@ func TestTheCodecDriverIsCarriedToMediaTekBoardsAndStartsNothing(t *testing.T) {
 	t.Error("the codec driver is not carried")
 }
 
-func TestAnAndroid10BoardCarriesTheSurfaceShim(t *testing.T) {
+func TestHeliosCarriesOnlyItsSurfaceHelperAndCodec(t *testing.T) {
 	paths := board.Helios.Paths()
-	if paths.Shim != "/data/misc/lanovo/lib/liblanovo-shim.so" {
-		t.Fatalf("helios shim at %q", paths.Shim)
-	}
 	carried, err := Carried(board.Helios)
 	if err != nil {
 		t.Fatal(err)
@@ -229,7 +224,6 @@ func TestAnAndroid10BoardCarriesTheSurfaceShim(t *testing.T) {
 	want := map[string]string{
 		Surface.Name: paths.Surface,
 		MTKDrvb.Name: paths.MTKDrvb,
-		Shim.Name:    paths.Shim,
 	}
 	for _, p := range carried {
 		path, ok := want[p.Name]
@@ -244,11 +238,6 @@ func TestAnAndroid10BoardCarriesTheSurfaceShim(t *testing.T) {
 	}
 	for name := range want {
 		t.Errorf("helios does not carry its %s", name)
-	}
-	for _, b := range board.All() {
-		if b.Name != board.Helios.Name && b.Paths().Shim != "" {
-			t.Errorf("%s carries the Android 10 shim", b.Name)
-		}
 	}
 }
 

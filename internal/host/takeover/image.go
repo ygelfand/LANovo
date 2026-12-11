@@ -20,14 +20,11 @@ type Image struct {
 	File   string
 	URL    string
 
-	// Recovery prepares /system before Android boots; otherwise it is a boot image.
 	Recovery bool
-	// Fastboot says how to bring the board up in fastboot by hand.
 	Fastboot string
-	// Product is ro.product.device, and getvar product.
+	// ro.product.device, and fastboot getvar product.
 	Product string
-	// Firmware is the stock version the image was built from, as in
-	// ro.build.version.incremental; Bootloader is its getvar version-bootloader.
+	// ro.build.version.incremental, and fastboot getvar version-bootloader.
 	Firmware   string
 	Bootloader string
 }
@@ -42,8 +39,7 @@ var CubeBoot = Image{
 	Fastboot: "hold volume up and plug in the clock to enter fastboot",
 }
 
-// Stock boot with Android 10's debug ramdisk, and SELinux held permissive: one
-// per firmware, as each has its own kernel and policy.
+// Stock boot with Android 10's debug ramdisk and SELinux held permissive; each firmware has its own kernel and policy.
 var HeliosBoots = []Image{
 	heliosBoot(
 		"1.1.1.63",
@@ -75,7 +71,6 @@ func heliosBoot(firmware, bootloader, sha string, size int64) Image {
 	}
 }
 
-// BootsFor is a board's images, one per firmware it runs.
 func BootsFor(boardName string) []Image {
 	switch boardName {
 	case "cube":
@@ -93,8 +88,6 @@ func BootFor(boardName string) (Image, bool) {
 	return Image{}, false
 }
 
-// ForBootloader is the image built from the firmware a getvar
-// version-bootloader names; an image with no Bootloader fits any.
 func ForBootloader(imgs []Image, version string) (Image, bool) {
 	version = strings.TrimSpace(version)
 	for _, i := range imgs {
@@ -105,8 +98,7 @@ func ForBootloader(imgs []Image, version string) (Image, bool) {
 	return Image{}, false
 }
 
-// ForFirmware is the image built from the firmware ro.build.version.incremental
-// names, such as LenovoCD-24502F_ROW_1.1.1.63_210609.
+// Helios's ro.build.version.incremental reads like LenovoCD-24502F_ROW_1.1.1.63_210609.
 func ForFirmware(imgs []Image, incremental string) (Image, bool) {
 	for _, i := range imgs {
 		if i.Firmware == "" || strings.Contains(incremental, "_"+i.Firmware+"_") {
@@ -116,7 +108,6 @@ func ForFirmware(imgs []Image, incremental string) (Image, bool) {
 	return Image{}, false
 }
 
-// Firmwares names the firmware a board's images are built from.
 func Firmwares(imgs []Image) string {
 	var names []string
 	for _, i := range imgs {
@@ -127,7 +118,6 @@ func Firmwares(imgs []Image) string {
 	return strings.Join(names, " or ")
 }
 
-// Fits says whether a device naming product can take the image.
 func (i Image) Fits(product string) bool {
 	product = strings.TrimSpace(product)
 	if i.Product != "" {

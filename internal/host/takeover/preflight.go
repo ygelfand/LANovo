@@ -48,8 +48,6 @@ const (
 	WantIoT         = "1.1.0"
 )
 
-// A board flashed with LANovo's own boot image (BootFor), or flashed whole
-// (penghu), keeps that image's command line.
 func PatchesBoot(b board.Board) bool {
 	_, published := BootFor(b.Name)
 	return b.Name != board.Penghu.Name && !published

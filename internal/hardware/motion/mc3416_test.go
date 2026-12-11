@@ -85,8 +85,7 @@ func TestKernelBusRefusesTransfers(t *testing.T) {
 	}
 }
 
-// Seen on a clock: left end down the driver reads Y near -4096, right end
-// down near +4096, and each side's picture turns the opposite way.
+// On a clock, left end down reads Y near -4096 and right end down near +4096.
 func TestMC3416SidesTurnOppositeWays(t *testing.T) {
 	was := board.Current()
 	t.Cleanup(func() { board.Set(was) })

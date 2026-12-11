@@ -10,7 +10,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/system/i2c"
 )
 
-// The kernel's MC3XXX driver holds the chip; sensordata is read through it.
+// The kernel's MC3XXX driver holds the chip.
 const (
 	mc3416Bound = "sys/bus/i2c/drivers/MC3XXX/0-004c"
 	mc3416Data  = "sys/bus/platform/drivers/gsensor/sensordata"
@@ -21,7 +21,6 @@ const (
 	mc3416TapThreshold = "sys/bus/platform/drivers/gsensor/active_th"
 )
 
-// SetTapThreshold sets how hard a knock the driver reports as a tap.
 func SetTapThreshold(v int) error {
 	if !hasMC3416(sysRoot) {
 		return nil
@@ -33,7 +32,6 @@ func SetTapThreshold(v int) error {
 	return nil
 }
 
-// sysRoot is where the kernel's sysfs is found; tests move it.
 var sysRoot = "/"
 
 type MC3416 struct{ root string }
@@ -45,7 +43,7 @@ func hasMC3416(root string) bool {
 	return err == nil
 }
 
-// Read turns the axes into the BMA2xx boards' frame: upright reads +X down.
+// The BMA2xx boards' frame: upright reads +X down.
 func (s *MC3416) Read() (Reading, error) {
 	b, err := os.ReadFile(filepath.Join(s.root, mc3416Data))
 	if err != nil {
@@ -73,8 +71,6 @@ func (s *MC3416) Read() (Reading, error) {
 	return Reading{X: -v[0], Y: v[1], Z: v[2]}, nil
 }
 
-// kernelBus stands in for the bus Open returns: the kernel driver owns the
-// chip, and there is nothing to turn off.
 type kernelBus struct{}
 
 var _ i2c.Bus = kernelBus{}

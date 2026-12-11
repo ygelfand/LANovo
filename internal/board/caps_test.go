@@ -1,13 +1,15 @@
 package board
 
-import "testing"
+import (
+	"slices"
+	"testing"
 
-// The shared native Makefile builds for these APIs only.
+	"github.com/ygelfand/libcountertop/pkg/build/native"
+)
+
 func TestEveryBoardNamesABuildableNativeAPI(t *testing.T) {
 	for _, b := range boards {
-		switch b.NativeAPI {
-		case 25, 27, 28:
-		default:
+		if !slices.Contains(native.APIs, b.NativeAPI) {
 			t.Errorf("%s wants native API %d, which the helpers do not build for",
 				b.Name, b.NativeAPI)
 		}

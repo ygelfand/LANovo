@@ -83,7 +83,6 @@ func (b Board) hasRequired(inputs []string) bool {
 	)
 }
 
-// mostSpecific keeps the boards that require the most input devices.
 func mostSpecific(found []Board) []Board {
 	most := 0
 	for _, b := range found {

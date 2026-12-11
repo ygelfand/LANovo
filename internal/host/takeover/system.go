@@ -94,8 +94,7 @@ func isWritable(d *adb.Device, mount string) (bool, error) {
 	return strings.HasPrefix(fields[3], "rw"), nil
 }
 
-// systemPartition is the system block device, and whether it is a dynamic
-// partition: a device-mapper volume in super with no by-name link of its own.
+// A dynamic partition is a device-mapper volume in super with no by-name link.
 func systemPartition(d *adb.Device) (string, bool, error) {
 	slot, err := d.Getprop(prop.SlotSuffix)
 	if err != nil {
@@ -116,8 +115,6 @@ func systemPartition(d *adb.Device) (string, bool, error) {
 
 type ext4Reserve struct{ path, value string }
 
-// releaseReserve sets the ext4 reserve of the filesystem on part to nothing
-// and returns what it was.
 func releaseReserve(d *adb.Device, part string) (*ext4Reserve, error) {
 	dev, err := d.Shell("basename $(readlink -f " + part + ")")
 	if err != nil {

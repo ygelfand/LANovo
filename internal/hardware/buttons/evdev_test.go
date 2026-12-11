@@ -15,8 +15,7 @@ func muteFile(t *testing.T, v string) string {
 	return path
 }
 
-// The Smart Clock 2's switch goes down and up again on every flip; its
-// position is in the driver's file.
+// The Smart Clock 2's switch reports down then up on every flip.
 func TestAMuteSwitchIsReadFromItsStateFile(t *testing.T) {
 	path := muteFile(t, "0")
 	e := &evdev{last: map[Button]bool{}, muteState: path}

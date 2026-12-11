@@ -7,8 +7,7 @@ import (
 	"testing"
 )
 
-// A sysfs tty links its device to the USB interface, whose parent is the
-// USB device with the ids.
+// A sysfs tty's device is the USB interface; the ids are on its parent.
 func fakeTTY(t *testing.T, sys, name, vendor, product string) {
 	t.Helper()
 	usb := filepath.Join(sys, "devices", name+"-usb")

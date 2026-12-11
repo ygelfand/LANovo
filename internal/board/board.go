@@ -5,6 +5,7 @@ import (
 	"os"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/bluetooth/hci"
 	"github.com/ygelfand/libcountertop/pkg/media/h264"
@@ -32,8 +33,6 @@ type Thermal struct {
 
 type Board struct {
 	NativeAPI int
-	// AndroidAPI, when newer than NativeAPI, runs the surface helper with the shim.
-	AndroidAPI int
 
 	Name  string
 	Model string
@@ -44,7 +43,6 @@ type Board struct {
 	PanelWidth, PanelHeight int
 	Diagonal                float64
 
-	// fb0's mode, when SurfaceFlinger rotates it into the panel.
 	FBWidth, FBHeight int
 
 	Motion bool
@@ -64,8 +62,7 @@ type Board struct {
 
 	Mounted int
 
-	Touch []string
-	// Requires breaks a tie between boards with the same panel and touch.
+	Touch     []string
 	Requires  []string
 	SoundCard string
 
@@ -75,17 +72,12 @@ type Board struct {
 
 	Keys map[uint16]string
 
-	// MicMuteState holds the mute switch's position ("0" muted) when its key
-	// only reports flips.
 	MicMuteState string
 
-	// TapThreshold is written to the MC3XXX driver's active_th.
 	TapThreshold int
+	TapRepeat    time.Duration
 
 	Amp, MicADC *Chip
-
-	// DigitalMics are PDM mics on the SoC: no ADC, 16-bit samples.
-	DigitalMics bool
 
 	AmpPins []int
 
@@ -112,7 +104,7 @@ type Board struct {
 
 	SubWidth, SubHeight int
 
-	// ChargeBase is the night light base's USB vendor:product.
+	// USB vendor:product.
 	ChargeBase string
 
 	Root string
@@ -120,13 +112,9 @@ type Board struct {
 	BootImageRC bool
 }
 
-func (b Board) Paths() layout.Paths {
-	p := layout.For(b.Root, b.BootImageRC)
-	if b.AndroidAPI > b.NativeAPI {
-		p.Shim = p.Root + "/lib/liblanovo-shim.so"
-	}
-	return p
-}
+func (b Board) Paths() layout.Paths { return layout.For(b.Root, b.BootImageRC) }
+
+func (b Board) DigitalMics() bool { return b.SoC == MediaTek && b.MicADC == nil }
 
 func (b Board) HasCamera() bool { return b.CameraWidth != 0 }
 

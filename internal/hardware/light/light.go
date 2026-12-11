@@ -20,7 +20,6 @@ var (
 	_ Sensor = (*LTR578)(nil)
 )
 
-// sysRoot is where the kernel-driven sensors' sysfs is found; tests move it.
 var sysRoot = "/"
 
 func Open() (Sensor, i2c.Bus, error) {

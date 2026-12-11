@@ -9,33 +9,30 @@ import (
 	"time"
 )
 
-// A frame, either way, is 0x80, the command, the frame's length, the arguments
-// and the big-endian 16-bit sum of the bytes before; the stock heliosbase HAL's.
+// Stock heliosbase HAL frame: 0x80, command, length, arguments, big-endian 16-bit sum of the bytes before.
 const (
 	start = 0x80
 
 	cmdSet    = 0x52
 	cmdStatus = 0x51
 
-	// keep leaves the other setting in a set frame alone.
+	// 0xff in a set frame leaves that setting as it is.
 	keep = 0xff
 
-	// The longest answer seen is a version's, 9 bytes.
+	// The longest answer seen is 9 bytes.
 	maxFrame = 16
 )
 
 // The firmware drops 10 and above without answering; 0 is off.
 const MaxLevel = 9
 
-// Blinking is the level while the base flashes for a phone set down.
+// The level the base reports while it flashes for a phone set down.
 const Blinking = 0x0b
 
-// The base answers within a few milliseconds.
 var answerWithin = time.Second
 
 var ErrNoAnswer = errors.New("chargebase: the base did not answer")
 
-// Pad is the charger chip's state as the status reports it.
 type Pad byte
 
 // The firmware also has 6 and 7, never seen.
@@ -45,7 +42,6 @@ const (
 	PadCharging Pad = 3
 )
 
-// Charging groups the states the way the firmware does.
 func (p Pad) Charging() bool { return p == 2 || p == 3 || p == 6 }
 
 func (p Pad) String() string {
@@ -61,16 +57,13 @@ func (p Pad) String() string {
 }
 
 type Status struct {
-	// Light is the night light's level, 0 when off, or Blinking.
 	Light int
 	Pad   Pad
 }
 
 type port interface {
 	io.ReadWriteCloser
-	// flush drops anything the base sent that nobody read.
 	flush() error
-	// until bounds the next reads.
 	until(time.Time) error
 }
 
@@ -79,7 +72,6 @@ type Base struct {
 	port port
 }
 
-// Open opens the base with USB id vendor:product.
 func Open(id string) (*Base, error) {
 	path, err := Find(id)
 	if err != nil {
@@ -94,7 +86,6 @@ func Open(id string) (*Base, error) {
 
 func (b *Base) Close() error { return b.port.Close() }
 
-// Light sets the night light, 0 (off) to MaxLevel, and reads it back.
 func (b *Base) Light(level int) error {
 	if level < 0 || level > MaxLevel {
 		return fmt.Errorf("chargebase: night light level %d is outside 0 to %d", level, MaxLevel)
@@ -117,7 +108,7 @@ func (b *Base) Light(level int) error {
 	return nil
 }
 
-// Status reads the night light and the pad; the firmware wants the HAL's arguments.
+// The firmware answers a status request only with the stock HAL's arguments.
 func (b *Base) Status() (Status, error) {
 	r, err := b.ask(frame(cmdStatus, 1, 1, 1))
 	if err != nil {
@@ -181,8 +172,7 @@ func sum(b []byte) uint16 {
 	return s
 }
 
-// find returns the first well-formed frame in b, skipping anything before it.
-// A frame whose sum is off by the unexplained 0x20 still counts.
+// The firmware sends some frames with a sum off by 0x20.
 func find(b []byte) ([]byte, bool) {
 	for i := 0; i+3 <= len(b); i++ {
 		n := int(b[i+2])

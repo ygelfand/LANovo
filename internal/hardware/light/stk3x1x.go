@@ -11,7 +11,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/system/i2c"
 )
 
-// The kernel's stk3x1x driver holds the chip, so it is read through sysfs.
+// The kernel's stk3x1x driver holds the chip.
 const (
 	stkBound  = "sys/bus/i2c/drivers/stk3x1x/0-0048"
 	stkAlsPs  = "sys/bus/platform/drivers/als_ps"
@@ -19,8 +19,7 @@ const (
 	stkPsCtl  = "sys/devices/virtual/sensor/m_ps_misc"
 )
 
-// Light is handle 4: a batch of "handle,flags,period ns,latency ns", then
-// "handle,enable".
+// Light is handle 4; batch takes "handle,flags,period ns,latency ns", enable takes "handle,enable".
 const (
 	stkALSBatch = "4,0,200000000,0"
 	stkALSOn    = "4,1"
@@ -42,8 +41,6 @@ func hasSTK3x1x(root string) bool {
 	return err == nil
 }
 
-// AttachSTK3x1x turns the light and proximity sensor on; root is "/" on a
-// device.
 func AttachSTK3x1x(root string) (*STK3x1x, error) {
 	s := &STK3x1x{root: root}
 	for _, w := range []struct{ file, value string }{
@@ -88,10 +85,7 @@ func (s *STK3x1x) Proximity() (int, error) {
 
 func (s *STK3x1x) Rises() Rises { return stk3x1xRises }
 
-// kernelBus stands in for the bus Open returns: the kernel driver owns the
-// sensor. Closing leaves it on: the sensor state is the kernel's, shared by
-// every opener, so a `lanovod tools light` that exits must not turn it off
-// under the running lanovod. It draws next to nothing on a mains-powered clock.
+// The sensor's enable state is the kernel's, shared by every opener.
 type kernelBus struct{ s *STK3x1x }
 
 var _ i2c.Bus = kernelBus{}

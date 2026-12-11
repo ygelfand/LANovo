@@ -12,8 +12,8 @@ func TestGainIsOfferedOnlyWhereThereIsAnADC(t *testing.T) {
 	for _, b := range board.All() {
 		board.Set(b)
 		_, has := Table().Find("gain")
-		if has == b.DigitalMics {
-			t.Errorf("%s: gain offered %v with digital mics %v", b.Name, has, b.DigitalMics)
+		if has == b.DigitalMics() {
+			t.Errorf("%s: gain offered %v with digital mics %v", b.Name, has, b.DigitalMics())
 		}
 	}
 }

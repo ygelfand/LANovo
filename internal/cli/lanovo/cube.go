@@ -17,8 +17,6 @@ import (
 	"github.com/ygelfand/LANovo/internal/host/takeover"
 )
 
-// bootTakeover flashes a board's published image from fastboot before the
-// install, for a board that has no root adb until it is flashed.
 func bootTakeover(ctx context.Context, out io.Writer, name, bootImage string, yes bool) error {
 	imgs := takeover.BootsFor(name)
 	if len(imgs) == 0 {
@@ -96,8 +94,6 @@ func enterRecovery(
 	return waitForRecovery(ctx, clock)
 }
 
-// flashBoot writes the image for the board's firmware with verified boot off,
-// and waits for Android to come back with root adb.
 func flashBoot(
 	ctx context.Context,
 	out io.Writer,
@@ -106,8 +102,6 @@ func flashBoot(
 	bootImage string,
 	yes bool,
 ) error {
-	// A board already on adb (a reinstall) goes to fastboot by itself, once
-	// its image is fetched.
 	hint, ask := imgs[0].Fastboot, true
 	var img takeover.Image
 	var image []byte
@@ -155,8 +149,7 @@ func flashBoot(
 	if err != nil {
 		return err
 	}
-	// Android finishes booting, or, on a reinstall, lanovod takes over from it
-	// and sys.boot_completed never comes.
+	// On a reinstall sys.boot_completed never comes once lanovod takes over.
 	if err := waitSettled(ctx, d); err != nil {
 		return err
 	}
@@ -168,7 +161,6 @@ func flashBoot(
 	return nil
 }
 
-// imageOnAdb fetches the image for the firmware Android on d runs.
 func imageOnAdb(
 	ctx context.Context,
 	out io.Writer,
@@ -190,9 +182,6 @@ func imageOnAdb(
 	return img, image, err
 }
 
-// boardOnAdb is the board the image is for when it is on adb over USB, as
-// fastboot needs: the --serial one, which must be that board, or else the one
-// such board attached. nil means a first install, from fastboot.
 func boardOnAdb(name string, img takeover.Image) (*adb.Device, error) {
 	if serial != "" {
 		if overNetwork(serial) {
@@ -237,13 +226,10 @@ func boardOnAdb(name string, img takeover.Image) (*adb.Device, error) {
 		len(fits), name, strings.Join(fits, ", "))
 }
 
-// overNetwork is an adb serial for a device on TCP or wireless debugging.
 func overNetwork(serial string) bool {
 	return strings.Contains(serial, ":") || strings.Contains(serial, "._adb-tls-")
 }
 
-// readyFastboot waits for the board in fastboot, checks it is the board and
-// its bootloader is unlocked, and asks unless that was asked on adb.
 func readyFastboot(
 	ctx context.Context,
 	out io.Writer,
@@ -279,7 +265,6 @@ func readyFastboot(
 	return fb, img, nil
 }
 
-// bootImageFor fetches and verifies the image before anything is rebooted.
 func bootImageFor(
 	ctx context.Context,
 	out io.Writer,

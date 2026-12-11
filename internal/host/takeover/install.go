@@ -126,8 +126,6 @@ func installData(d *adb.Device, binary []byte, b board.Board, paths layout.Paths
 	return res, nameBoard(d, b)
 }
 
-// An off-system board's rc is in its boot image (BootImageRC) or put on
-// /system by its recovery image (cube); otherwise the install writes it.
 func writesRC(b board.Board) bool {
 	img, published := BootFor(b.Name)
 	return !b.BootImageRC && (!published || !img.Recovery)

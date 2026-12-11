@@ -12,10 +12,8 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/host/fastboot"
 )
 
-// Each clock's unlock steps are on the same page.
 const unlockGuide = "https://www.lanovo.link/start/before/"
 
-// FastbootChecks checks the board in fastboot, and picks its image by firmware.
 func FastbootChecks(fb *fastboot.Device, name string, imgs []Image) ([]Check, Image, error) {
 	img := imgs[0]
 	product, err := fb.Getvar("product")
@@ -123,8 +121,6 @@ func normalizeSlot(s string) string {
 //go:embed vbmeta-disabled.img
 var vbmetaDisabled []byte
 
-// FlashBoot writes a board's boot image and a vbmeta with verification off,
-// then reboots into Android.
 func FlashBoot(ctx context.Context, fb *fastboot.Device, image []byte) error {
 	// A board without A/B slots names none.
 	slot, err := fb.Getvar("current-slot")
@@ -142,7 +138,7 @@ func FlashBoot(ctx context.Context, fb *fastboot.Device, image []byte) error {
 			return err
 		}
 	}
-	// The fastboot wrapper has no plain reboot; LK takes the standard command.
+	// LK takes the standard fastboot reboot command.
 	cmd := exec.CommandContext(ctx, fastboot.Binary, "-s", fb.Serial(), "reboot")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("rebooting into Android: %w: %s", err, strings.TrimSpace(string(out)))

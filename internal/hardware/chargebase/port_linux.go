@@ -8,8 +8,7 @@ import (
 	"unsafe"
 )
 
-// syscall has TCGETS and TCSETS but not TCFLSH; 0x540b on every Linux port
-// the boards use. TCIFLUSH drops received bytes.
+// TCFLSH is 0x540b on every Linux port the boards use.
 const (
 	tcflsh   = 0x540b
 	tciflush = 0
@@ -30,8 +29,7 @@ func openPort(path string) (port, error) {
 	return t, nil
 }
 
-// raw sets 115200 8N1 with no echo or line editing. Over USB CDC the rate is
-// only passed along to the CH554.
+// Over USB CDC the rate is only passed along to the CH554.
 func (t tty) raw() error {
 	tio := syscall.Termios{
 		Cflag:  syscall.CREAD | syscall.CLOCAL | syscall.CS8 | syscall.B115200,
@@ -62,7 +60,6 @@ func (t tty) flush() error {
 	return nil
 }
 
-// A tty is pollable, so the deadline holds; VTIME bounds each read if not.
 func (t tty) until(deadline time.Time) error {
 	if err := t.SetReadDeadline(deadline); err != nil && err != os.ErrNoDeadline {
 		return err

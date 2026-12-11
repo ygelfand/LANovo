@@ -27,14 +27,12 @@ func TestFramesMatchWhatTheStockToolSends(t *testing.T) {
 	}
 }
 
-// Answers the base gave, and status answers built the same way.
 var (
 	lit        = []byte{0x80, 0x52, 0x07, 0x01, 0x00, 0x00, 0xda}
 	litFlagged = []byte{0x80, 0x72, 0x07, 0x01, 0x00, 0x00, 0xfa}
 	charging   = []byte{0x80, 0x51, 0x08, 0x00, 0x01, 0x03, 0x00, 0xdd}
 	blinking   = []byte{0x80, 0x51, 0x08, 0x0b, 0x01, 0x02, 0x00, 0xe7}
-	// The charger's version, flagged: the sum carries the 0x20, the command
-	// byte (already 0x21) cannot show it.
+	// The base's version answer: the sum carries the 0x20 flag.
 	versionFlagged = []byte{0x80, 0x21, 0x09, 0x1c, 0x02, 0x00, 0x7f, 0x01, 0x67}
 )
 
@@ -51,7 +49,6 @@ type fakePort struct {
 	closed  bool
 }
 
-// Each write is answered by the next reply.
 func (p *fakePort) Write(b []byte) (int, error) { return p.sent.Write(b) }
 
 func (p *fakePort) Read(b []byte) (int, error) {

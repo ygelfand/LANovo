@@ -27,7 +27,7 @@ type setting struct {
 
 func inputFor(b board.Board) input {
 	if b.SoC == board.MediaTek {
-		return &mediatek{chip: b.MicADC, digital: b.DigitalMics, route: b.MicRoute}
+		return &mediatek{chip: b.MicADC, digital: b.DigitalMics(), route: b.MicRoute}
 	}
 	return qualcomm{skipTertiaryChannels: b.MicNoTertiaryChannels}
 }

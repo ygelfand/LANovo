@@ -1,8 +1,9 @@
 package board
 
+import "time"
+
 var Helios = Board{
-	NativeAPI:   28,
-	AndroidAPI:  29,
+	NativeAPI:   29,
 	Name:        "helios",
 	Model:       "Lenovo Smart Clock 2",
 	SoC:         MediaTek,
@@ -27,14 +28,13 @@ var Helios = Board{
 	MicMuteState: "/sys/devices/platform/odm/odm:gpio-keys/micMuteState",
 	// The driver's own 9500 wants a hard knock; 5000 takes a firm tap.
 	TapThreshold: 5000,
-	// No Amp: the kernel's clock2 codec drives it, and the Smart Display tables
-	// make it hiss.
+	TapRepeat:    time.Second,
+	// The kernel's clock2 codec drives the speaker; the Smart Display amp tables make it hiss.
 	SpeakerRoute: []Mixer{
 		{Name: "O03 I05 Switch", Value: 1},
 		{Name: "O04 I06 Switch", Value: 1},
 		{Name: "I2S O03_O04 Switch", Value: 1},
 	},
-	DigitalMics: true,
 	MicRoute: []Mixer{
 		{Name: "AIF TX Mux", Choice: "Digital MIC"},
 		{Name: "O09 I03 Switch", Value: 1},

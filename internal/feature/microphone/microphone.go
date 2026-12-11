@@ -95,8 +95,7 @@ func Table() *setting.Table[config.Microphone] {
 			func(m *config.Microphone) *int { return &m.Sensitivity },
 		),
 	}, setting.Messages{Text: say.T, Missing: say.Missing})
-	// Digital mics have no ADC gain to set.
-	if board.Current().DigitalMics {
+	if board.Current().DigitalMics() {
 		return t.Without("gain")
 	}
 	return t

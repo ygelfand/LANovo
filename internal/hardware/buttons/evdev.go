@@ -18,7 +18,6 @@ type evdev struct {
 	devices []*input.Device
 	last    map[Button]bool
 
-	// muteState is board.MicMuteState.
 	muteState string
 }
 
@@ -57,7 +56,7 @@ func watchEvdev() (*evdev, []error) {
 	return e, problems
 }
 
-// readMuted reads a mute switch's position: "0" is muted.
+// "0" is muted.
 func readMuted(path string) (bool, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -72,8 +71,6 @@ func readMuted(path string) (bool, error) {
 	return false, fmt.Errorf("mute state %q is neither 0 nor 1", b)
 }
 
-// pressed is whether b is down after an event saying value; a mute switch
-// with a state file is read from it instead.
 func (e *evdev) pressed(b Button, value int32) (bool, bool) {
 	if b != MicMute || e.muteState == "" {
 		return value == 1, true

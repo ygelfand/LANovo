@@ -29,7 +29,6 @@ func init() {
 // A phone takes 7 to 10 seconds from being set down to charging.
 const pollEvery = 3 * time.Second
 
-// flashEvery is each half of the flash: on this long, then off as long.
 const flashEvery = 700 * time.Millisecond
 
 type base interface {
@@ -42,7 +41,6 @@ type Dock struct {
 	light    *esphome.Light
 	charging *esphome.BinarySensor
 	docked   *esphome.BinarySensor
-	flash    *esphome.Switch
 
 	id      string
 	open    func(string) (base, error)
@@ -52,18 +50,16 @@ type Dock struct {
 	base   base
 	closed bool
 
-	// reached is whether the base last answered: the clock can be lifted
-	// off it.
 	reached atomic.Bool
 	pad     chargebase.Pad
 
-	// flashing and lit belong to Run.
 	flashing, lit bool
 }
 
 var errClosed = errors.New("dock: closed")
 
 var Get = sync.OnceValue(func() *Dock {
+	component.Settings.Add(controls())
 	return build(board.Current().ChargeBase, func(id string) (base, error) {
 		return chargebase.Open(id)
 	}, func() bool { return alarm.Get().Ringing() || timer.Get().Ringing() })
@@ -95,30 +91,20 @@ func build(id string, open func(string) (base, error), ringing func() bool) *Doc
 		},
 		DeviceClass: "plug",
 	}
-	d.flash = &esphome.Switch{
-		Base: esphome.Base{
-			ObjectID: "night_light_alarm_flash",
-			Name:     "Flash night light for alarms",
-			Icon:     "mdi:alarm-light",
-			Category: esphome.CategoryConfig,
-		},
-		OnCommand: d.flashCommand,
-	}
 	return d
 }
 
 func (d *Dock) Name() string { return "dock" }
 
 func (d *Dock) Entities() []esphome.Entity {
-	return []esphome.Entity{d.light, d.charging, d.docked, d.flash}
+	return append([]esphome.Entity{d.light, d.charging, d.docked}, controls().Entities()...)
 }
 
 func (d *Dock) Restore(cfg config.Config) {
 	d.publishLight(cfg.Dock.Light)
-	d.flash.Set(cfg.Dock.Flash)
+	controls().Publish()
 }
 
-// A missing base is not a failure: the clock may be off it.
 func (d *Dock) Start(context.Context) error {
 	if err := d.setLight(lightLevel(config.Get().Dock.Light)); err != nil {
 		slog.Warn("the charging base is unreachable", "err", err)
@@ -148,8 +134,6 @@ func (d *Dock) Run(ctx context.Context) error {
 	}
 }
 
-// blink flashes the night light at full while an alarm or timer rings, and
-// puts the saved light back once nothing does.
 func (d *Dock) blink() {
 	want := d.ringing() && config.Get().Dock.Flash && d.reached.Load()
 	if !want && !d.flashing {
@@ -207,8 +191,7 @@ func (d *Dock) poll() {
 		d.docked.Set(true)
 	}
 
-	// A base replugged, or reset, comes back dark. While the light flashes
-	// for an alarm, blink owns it.
+	// A base replugged, or reset, comes back dark.
 	want := lightLevel(config.Get().Dock.Light)
 	if !d.flashing && st.Light != want && st.Light != chargebase.Blinking {
 		slog.Info("the night light is not as set, setting it again", "at", st.Light, "want", want)
@@ -237,19 +220,10 @@ func (d *Dock) lightCommand(s esphome.LightState) {
 		d.publishLight(saved)
 		return
 	}
-	if err := config.Set().Dock().Light(next); err != nil {
+	if err := config.DockSection.Update(func(c *config.Dock) { c.Light = next }); err != nil {
 		slog.Warn("saving the night light failed", "err", err)
 	}
 	d.publishLight(next)
-}
-
-func (d *Dock) flashCommand(on bool) {
-	if err := config.Set().Dock().Flash(on); err != nil {
-		slog.Warn("saving the alarm flash failed", "err", err)
-		d.flash.Set(!on)
-		return
-	}
-	d.flash.Set(on)
 }
 
 func (d *Dock) setLight(level int) error {
@@ -260,8 +234,7 @@ func (d *Dock) setLight(level int) error {
 	return nil
 }
 
-// with runs f on the open base. A base that was unplugged and replugged
-// leaves the old port dead, so a failure reopens it once.
+// A base unplugged and replugged leaves the old port dead.
 func (d *Dock) with(f func(base) error) error {
 	d.mu.Lock()
 	defer d.mu.Unlock()
@@ -302,8 +275,7 @@ func lightLevel(s config.NightLight) int {
 	return clampLevel(s.Level)
 }
 
-// Home Assistant's brightness comes back rounded to 1/255, so a level read
-// back from what was published must land on itself.
+// Home Assistant's brightness comes back rounded to 1/255.
 func levelFor(brightness float32) int {
 	return clampLevel(int(math.Round(float64(brightness) * config.NightLightLevelMax)))
 }

@@ -7,8 +7,7 @@ import (
 	"strings"
 )
 
-// Find names the tty of the USB serial device vendor:product. The base can
-// come back from a reset or a lift under another ttyACM number.
+// The base can come back from a reset or a lift under another ttyACM number.
 func Find(id string) (string, error) { return lookup("/sys/class/tty", "/dev", id) }
 
 func lookup(sys, dev, id string) (string, error) {

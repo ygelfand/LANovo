@@ -209,8 +209,7 @@ const (
 	VolumeDown  Button = "volume down"
 	MicMute     Button = "mic mute"
 	CameraCover Button = "camera shutter"
-	// Tap is a knock on the device's top, sensed by its accelerometer.
-	Tap Button = "tap"
+	Tap         Button = "tap"
 )
 
 type line struct {

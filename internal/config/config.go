@@ -47,7 +47,6 @@ type Writer struct {
 func (w Writer) Volume() VolumeWriter         { return VolumeWriter{st: w.st} }
 func (w Writer) Microphone() MicrophoneWriter { return MicrophoneWriter{st: w.st} }
 func (w Writer) Presence() PresenceWriter     { return PresenceWriter{st: w.st} }
-func (w Writer) Dock() DockWriter             { return DockWriter{st: w.st} }
 
 type Labeled interface{ Label() string }
 

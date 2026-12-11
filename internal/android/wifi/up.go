@@ -47,7 +47,7 @@ func loadDriver(d *adb.Device) error {
 		return nil
 	}
 
-	// A board without qcacld's fwpath has its rc power the radio; wait for it.
+	// Without qcacld's fwpath the board's rc powers the radio.
 	if has, _ := d.Exists(fwpath); has {
 		if _, err := d.Shell("echo sta > " + fwpath); err != nil {
 			return fmt.Errorf("wifi: loading the driver: %w", err)

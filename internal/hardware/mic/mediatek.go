@@ -11,8 +11,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/hardware/mtkaudio"
 )
 
-// The TLV320ADC3101 sends 24-bit samples in 32-bit I2S words; PDM mics on the
-// SoC's DMIC input (digital) come as 16-bit samples with nothing to load.
+// The TLV320ADC3101 sends 24-bit samples in 32-bit I2S words.
 type mediatek struct {
 	chip    *board.Chip
 	digital bool
