@@ -62,8 +62,10 @@ service lanovo_mediacodec /vendor/bin/hw/android.hardware.media.omx@1.0-service
     disabled
 
 # With zygote down nothing powers helios' Wi-Fi, and netd's rules skip the main
-# table lanovod's DHCP fills; both can come back while lanovod settles.
-service lanovo_helios /system/bin/sh -c "n=0; while [ $$n -lt 60 ]; do [ -e /sys/class/net/wlan0 ] || ! [ -c /dev/wmtWifi ] || echo 1 > /dev/wmtWifi; ip rule show | grep -q '^9000:' || ip rule add pref 9000 lookup main; ip -6 rule show | grep -q '^9000:' || ip -6 rule add pref 9000 lookup main; setprop service.bootanim.exit 1; setprop ctl.stop bootanim; sleep 2; n=$$((n+1)); done"
+# table lanovod's DHCP fills; both can come back while lanovod settles. Wi-Fi
+# waits for wlan_assistant to hand the driver its nvram, or the driver makes up
+# a MAC that changes every boot.
+service lanovo_helios /system/bin/sh -c "n=0; while [ $$n -lt 60 ]; do [ -e /sys/class/net/wlan0 ] || ! [ -c /dev/wmtWifi ] || ! getprop vendor.mtk.nvram.ready | grep -q 1 || { sleep 1; echo 1 > /dev/wmtWifi; }; ip rule show | grep -q '^9000:' || ip rule add pref 9000 lookup main; ip -6 rule show | grep -q '^9000:' || ip -6 rule add pref 9000 lookup main; setprop service.bootanim.exit 1; setprop ctl.stop bootanim; sleep 2; n=$$((n+1)); done"
     user root
     group root
     seclabel u:r:su:s0
