@@ -96,8 +96,8 @@ instead. There's no debug firmware to flash.
 <Steps>
 
 1. Unlock the bootloader with the
-   [Smart Clock XDA guide](https://xdaforums.com/t/lenovo-smart-clock-bootloader-avb-unlock-firmware-region-changer-kernel-source.4130295/),
-   or in Chrome or Edge with the community
+   [Smart Clock XDA guide](https://xdaforums.com/t/lenovo-smart-clock-bootloader-avb-unlock-firmware-region-changer-kernel-source.4130295/)
+   (ensure you don't miss the AVB unlock step), or in Chrome or Edge with the community
    [Android Things Unlocker](https://android-things-unlocker.vercel.app/).
 
 2. Check it: hold volume up while plugging the clock in, then run:
@@ -105,9 +105,10 @@ instead. There's no debug firmware to flash.
    ```sh
    fastboot getvar unlocked
    fastboot getvar secure
+   fastboot getvar at-vboot-state
    ```
 
-   You should see `unlocked: yes` and `secure: no`.
+   You should see `unlocked: yes`, `secure: no`, and `(bootloader) avb-locked: 0`.
 
 3. Update the clock to the
    [latest Smart Clock firmware](https://drive.google.com/file/d/14WN3Z5IJauxUbNu1oxpCT1JIcD_Wgldg/view?usp=sharing)
@@ -190,3 +191,39 @@ Then run the [install](/start/install/#smart-clock-2) again. To undo it, write t
 with `mtk w proinfo backup/proinfo.bin`.
 
 Next: [install](/start/install/).
+
+## Device does not appear in `fastboot devices` (Windows)
+
+If your device seems to be in fastboot (blank screen) but is not being recognised, your drivers
+may be broken or missing. The following steps were used to connect a Smart Clock (cube), but
+should also work for other devices.
+
+<Steps>
+
+1. Open Device Manager and check the `Other devices` section to see if there is an entry named
+   `Android` with a warning icon. Double click (or right click -> Properties) to see if it says
+   `The drivers for this device are not installed.` - if it does, continue.
+
+2. Download the generic [Google USB drivers](https://developer.android.com/studio/run/win-usb)
+   and extract them.
+
+3. In the dialogue box opened in step 1, click `Update Driver...`
+
+4. `Browse my computer for drivers`
+
+5. `Let me pick from a list of available drivers on my computer`
+
+6. Select `Show All Devices` and click `Next`
+
+7. `Have Disk...`
+
+8. Select the path to the folder where you extracted the files from step 2 and click `OK`.
+
+9. Select `Android Bootloader Interface` and click `Next`.
+
+10. `Yes`.
+
+11. Your device should now be recognised in `fastboot` and should no longer have a warning 
+    icon against its entry in Device Manager.
+
+</Steps>
