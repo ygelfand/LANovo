@@ -264,6 +264,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		Shell:  featureshell.Get(),
 		Alarms: alarm.Get(),
 		Tones:  alerts.Get().Tones,
+		UI:     look,
 	})
 	apps.Get().Add(wake.App())
 	timers := timerapp.New(
@@ -419,6 +420,7 @@ var Get = sync.OnceValue(func() *screens.App {
 			photosApp.Screen,
 			alarmPanel.Screen,
 			timers.Screen,
+			wake.Screen,
 			climate.Screen,
 			dashboards.Get().Screens(look),
 			apps.Get().Screens(look),
