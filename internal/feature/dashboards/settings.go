@@ -20,23 +20,16 @@ import (
 	"github.com/ygelfand/LANovo/internal/config"
 	"github.com/ygelfand/LANovo/internal/feature/product"
 	"github.com/ygelfand/LANovo/internal/layout"
-	"github.com/ygelfand/LANovo/internal/update"
 )
 
 type Setting = setting.Setting[config.Dashboards]
 
-// The slots share the Home Assistant dashboard's domain, so the web page shows them beside it.
-const domain = "lovelace"
+// The web page gives this domain a section of its own, with a tab per slot.
+const domain = "customdashboards"
 
 const (
 	nameMost  = 40
 	listLimit = 20 * time.Second
-)
-
-// Restart opens the slots: apps are made as LANovo starts.
-const (
-	restart      = "custom_restart"
-	restartGroup = setting.Group("Custom dashboards")
 )
 
 // icons are the ones offered for a slot, kept to those the display's font draws.
@@ -96,7 +89,7 @@ func icon(v string) (string, error) {
 	return "mdi:" + name, nil
 }
 
-func group(slot int) setting.Group { return setting.Group("Custom " + strconv.Itoa(slot+1)) }
+func group(slot int) setting.Group { return setting.Group("Dashboard " + strconv.Itoa(slot+1)) }
 
 func name(slot int, field string) string {
 	return "custom" + strconv.Itoa(slot+1) + "_" + field
@@ -105,9 +98,10 @@ func name(slot int, field string) string {
 // The shared catalog has no words for LANovo's slots.
 func words() string {
 	var b strings.Builder
-	b.WriteString("lovelace:\n  group:\n    customdashboards: Custom dashboards\n")
+	b.WriteString("customdashboards:\n  title: Custom dashboards\n")
+	b.WriteString("  note: A restart is required to apply changes.\n  group:\n")
 	for slot := range config.DashboardSlots {
-		fmt.Fprintf(&b, "    custom%d: Custom dashboard %d\n", slot+1, slot+1)
+		fmt.Fprintf(&b, "    dashboard%d: Dashboard %d\n", slot+1, slot+1)
 	}
 	b.WriteString("  option:\n")
 	for slot := range config.DashboardSlots {
@@ -116,9 +110,6 @@ func words() string {
 		fmt.Fprintf(&b, "    %s:\n      default: Default\n", name(slot, "icon"))
 	}
 	b.WriteString("  setting:\n")
-	fmt.Fprintf(&b, "    %s:\n      _: %q\n      help: %q\n", restart, "Restart to apply",
-		"Custom dashboards become apps when LANovo starts. After turning a slot on or off, "+
-			"or changing an app ID or icon, restart before using it. Switching this on restarts LANovo now")
 	for slot := range config.DashboardSlots {
 		for _, w := range []struct{ field, title, help string }{
 			{"name", "Name", "Name of the app in Apps and the dock"},
@@ -289,22 +280,8 @@ func usable(c *config.Dashboards, slot int, v string) error {
 }
 
 var Table = sync.OnceValue(func() *setting.Table[config.Dashboards] {
-	all := []Setting{{
-		Name:     restart,
-		Kind:     setting.Toggle,
-		Group:    restartGroup,
-		Icon:     "mdi:restart",
-		Local:    true,
-		NoEntity: true,
-		Read:     func(*config.Dashboards) string { return setting.OnOff(false) },
-		Write: func(_ *config.Dashboards, v string) error {
-			if _, ok := setting.Boolean(v); !ok {
-				return fmt.Errorf("%s takes on or off, not %q", restart, v)
-			}
-			return nil
-		},
-	}}
-	groups := []setting.Group{restartGroup}
+	var all []Setting
+	groups := make([]setting.Group, 0, config.DashboardSlots)
 	for slot := range config.DashboardSlots {
 		all = append(all, rows(slot)...)
 		groups = append(groups, group(slot))
@@ -318,12 +295,6 @@ var controls = sync.OnceValue(func() *setting.Controls[config.Dashboards] {
 		Table: Table(),
 		Read:  config.DashboardsSection.Read,
 		Save: func(s Setting, v string) error {
-			if s.Name == restart {
-				if on, _ := setting.Boolean(v); on {
-					update.Restart("custom dashboards changed")
-				}
-				return nil
-			}
 			return setting.Store(config.DashboardsSection, s, v)
 		},
 	}

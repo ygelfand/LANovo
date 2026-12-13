@@ -1,6 +1,7 @@
 package dashboards
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -127,22 +128,40 @@ func TestIcons(t *testing.T) {
 	}
 }
 
-func TestRestartIsOnlyASwitch(t *testing.T) {
-	s, ok := Table().Find(restart)
-	if !ok {
-		t.Fatal("no restart row")
+func TestARestartIsNeededOnlyForWhatShowsAfterOne(t *testing.T) {
+	saved := config.Dashboards{List: []config.CustomDashboard{
+		{Name: "Energy", Dashboard: "energy"},
+		{ID: "garden", Dashboard: "garden", Icon: "mdi:flower"},
+	}}
+	made := []*Dashboard{
+		{slot: 0, id: "dashboard1", icon: config.DefaultDashboardIcon},
+		{slot: 1, id: "garden", icon: "mdi:flower"},
 	}
-	if s.Portable() {
-		t.Error("the restart switch would be exported and synced")
+	if stale(made, saved) {
+		t.Error("nothing changed, yet a restart is asked for")
 	}
-	var c config.Dashboards
-	if err := s.Write(&c, "on"); err != nil {
-		t.Error(err)
+	edited := func(change func(*config.Dashboards)) config.Dashboards {
+		c := config.Dashboards{List: slices.Clone(saved.List)}
+		change(&c)
+		return c
 	}
-	if err := s.Write(&c, "maybe"); err == nil {
-		t.Error("the restart switch took maybe")
+	for what, now := range map[string]config.Dashboards{
+		"a slot turned on":  edited(func(c *config.Dashboards) { c.List = append(c.List, config.CustomDashboard{Dashboard: "x"}) }),
+		"a slot turned off": edited(func(c *config.Dashboards) { c.List[1].Dashboard = "" }),
+		"a new app ID":      edited(func(c *config.Dashboards) { c.List[0].ID = "power" }),
+		"a new icon":        edited(func(c *config.Dashboards) { c.List[1].Icon = "mdi:tree" }),
+	} {
+		if !stale(made, now) {
+			t.Errorf("%s, yet no restart is asked for", what)
+		}
 	}
-	if fields := controls().Fields(); fields[0].Name != restart {
-		t.Errorf("the first row is %s, want the restart note", fields[0].Name)
+	for what, now := range map[string]config.Dashboards{
+		"a new name":      edited(func(c *config.Dashboards) { c.List[0].Name = "Power" }),
+		"a new dashboard": edited(func(c *config.Dashboards) { c.List[1].Dashboard = "yard" }),
+		"a new view":      edited(func(c *config.Dashboards) { c.List[0].View = "today" }),
+	} {
+		if stale(made, now) {
+			t.Errorf("%s shows when the app next opens, yet a restart is asked for", what)
+		}
 	}
 }

@@ -34,6 +34,7 @@ func init() {
 type Dashboard struct {
 	slot int
 	id   string
+	icon string
 	page *lovelaceview.View
 }
 
@@ -52,7 +53,7 @@ var Get = sync.OnceValue(func() *Dashboards {
 	saved := config.Get().Dashboards
 	for slot := range config.DashboardSlots {
 		if saved.Slot(slot).Dashboard != "" {
-			d.list = append(d.list, build(slot, saved.AppID(slot)))
+			d.list = append(d.list, build(slot, saved.AppID(slot), saved.Slot(slot).Glyph()))
 		}
 	}
 	lovelace.Get().Listed.Listen(
@@ -69,21 +70,48 @@ var Get = sync.OnceValue(func() *Dashboards {
 
 func (d *Dashboards) Name() string { return "dashboards" }
 
+// Stale says whether the slots changed in a way that shows only after a restart.
+func (d *Dashboards) Stale() bool { return stale(d.list, config.Get().Dashboards) }
+
+func stale(made []*Dashboard, now config.Dashboards) bool {
+	on := 0
+	for slot := range config.DashboardSlots {
+		if now.Slot(slot).Dashboard != "" {
+			on++
+		}
+	}
+	if on != len(made) {
+		return true
+	}
+	for _, b := range made {
+		c := now.Slot(b.slot)
+		if c.Dashboard == "" || now.AppID(b.slot) != b.id || c.Glyph() != b.icon {
+			return true
+		}
+	}
+	return false
+}
+
 func (d *Dashboards) Restore(config.Config) { controls().Publish() }
 
 func current(slot int) config.CustomDashboard { return config.Get().Dashboards.Slot(slot) }
 
-func build(slot int, id string) *Dashboard {
-	return &Dashboard{slot: slot, id: id, page: lovelaceview.NewView(lovelaceview.Options{
-		Name:   "custom-" + id,
-		Engine: chromecast.Engine(),
-		Path:   func() string { return current(slot).Path() },
-		Scale:  func() int { return config.Get().Lovelace.Scale },
-		Theme:  func() string { return string(config.Get().Lovelace.Theme) },
-		Token:  token,
-		Hint:   hint,
-		Redraw: shell.Get().Redraw,
-	})}
+func build(slot int, id, icon string) *Dashboard {
+	return &Dashboard{
+		slot: slot,
+		id:   id,
+		icon: icon,
+		page: lovelaceview.NewView(lovelaceview.Options{
+			Name:   "custom-" + id,
+			Engine: chromecast.Engine(),
+			Path:   func() string { return current(slot).Path() },
+			Scale:  func() int { return config.Get().Lovelace.Scale },
+			Theme:  func() string { return string(config.Get().Lovelace.Theme) },
+			Token:  token,
+			Hint:   hint,
+			Redraw: shell.Get().Redraw,
+		}),
+	}
 }
 
 // Every dashboard signs in as the user picked for the home screen's.
@@ -109,7 +137,8 @@ func (d *Dashboards) Apps() []sharedapps.App {
 	out := make([]sharedapps.App, 0, len(d.list))
 	for _, b := range d.list {
 		out = append(out, sharedapps.App{
-			ID: b.id,
+			ID:      b.id,
+			Section: sharedapps.SectionHome,
 			Name: func() string {
 				c := current(b.slot)
 				if c.Name == "" {
@@ -117,7 +146,7 @@ func (d *Dashboards) Apps() []sharedapps.App {
 				}
 				return c.Name
 			},
-			Icon: current(b.slot).Glyph(),
+			Icon: b.icon,
 			Open: func() { shell.Get().Push(b) },
 		})
 	}
