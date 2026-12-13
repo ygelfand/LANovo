@@ -9,12 +9,13 @@ import (
 type Config struct {
 	schema.Shared
 
-	Device     Device     `json:"-"`
-	Volume     Volume     `json:"volume"`
-	Microphone Microphone `json:"microphone"`
-	Presence   Presence   `json:"presence"`
-	Speaker    Speaker    `json:"speaker"`
-	Dock       Dock       `json:"dock"`
+	Device       Device       `json:"-"`
+	Volume       Volume       `json:"volume"`
+	Microphone   Microphone   `json:"microphone"`
+	Presence     Presence     `json:"presence"`
+	Speaker      Speaker      `json:"speaker"`
+	Dock         Dock         `json:"dock"`
+	UpdateSource UpdateSource `json:"update_source"`
 }
 
 const metricsInterval = 60

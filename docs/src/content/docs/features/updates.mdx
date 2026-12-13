@@ -3,6 +3,8 @@ title: Updates
 description: Updating from Home Assistant, the screen or ADB, and installing another version.
 ---
 
+import { Aside } from '@astrojs/starlight/components';
+
 ## From Home Assistant
 
 New versions show up under **Settings → Updates** through the display's **Firmware** entity.
@@ -36,8 +38,34 @@ progress, and **Update outcome** fires when an update finishes or fails.
 
 - **Stable** (`stable`): releases
 - **Development** (`dev`): the latest builds, for trying fixes early
+- **Custom** (`custom`): follows **Custom update source** (`custom_source`), for running builds
+  of your own. Set the source on the display's [web page](/use/web/#settings) under **System**,
+  then pick **Custom**. It takes either:
+  - a GitHub repository, as `owner/LANovo` or its `https://github.com/...` address: the newest
+    release there, prereleases included, the way **Development** follows this project. **Other
+    versions** then lists that repository's releases
+  - the `http` or `https` address of a `manifest.json`, anywhere, your own network included
 
 Only newer builds are offered as updates.
+
+<Aside type="caution">
+The custom channel installs whatever its source names, and the display runs it as root. Point it
+only at a repository or server you control.
+</Aside>
+
+### Publishing to your fork
+
+`make release-dev-local` builds this working tree and publishes it as a prerelease, with its
+manifest, on the repository you name. It needs the `gh` CLI signed in and `goreleaser`:
+
+```sh
+GH_REPO=<owner>/LANovo make release-dev-local REPO=<owner>/LANovo
+```
+
+Then set **Custom update source** to `<owner>/LANovo` and press **Check for updates**, on the
+screen, the web page or in Home Assistant. Downloads from GitHub go through Home Assistant when
+**Download through Home Assistant** is on; a manifest address elsewhere is always fetched
+directly.
 
 ## Other versions
 
