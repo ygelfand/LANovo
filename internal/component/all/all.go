@@ -20,6 +20,7 @@ import (
 	_ "github.com/ygelfand/LANovo/internal/feature/commands"
 	_ "github.com/ygelfand/LANovo/internal/feature/control"
 	_ "github.com/ygelfand/LANovo/internal/feature/dashboard"
+	_ "github.com/ygelfand/LANovo/internal/feature/dashboards"
 	_ "github.com/ygelfand/LANovo/internal/feature/detect"
 	_ "github.com/ygelfand/LANovo/internal/feature/dhcp"
 	_ "github.com/ygelfand/LANovo/internal/feature/diag"

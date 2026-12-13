@@ -59,6 +59,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/commands"
 	"github.com/ygelfand/LANovo/internal/feature/configsync"
 	"github.com/ygelfand/LANovo/internal/feature/dashboard"
+	"github.com/ygelfand/LANovo/internal/feature/dashboards"
 	"github.com/ygelfand/LANovo/internal/feature/discovery"
 	"github.com/ygelfand/LANovo/internal/feature/doorbell"
 	"github.com/ygelfand/LANovo/internal/feature/drawer"
@@ -138,6 +139,9 @@ var Get = sync.OnceValue(func() *screens.App {
 	climate := thermostat.NewView(look)
 	apps.Get().Add(climate.App())
 	for _, a := range homecontrol.Get().Apps() {
+		apps.Get().Add(a)
+	}
+	for _, a := range dashboards.Get().Apps() {
 		apps.Get().Add(a)
 	}
 	var mirrors []func(shell.View) *screens.Screen
@@ -416,6 +420,7 @@ var Get = sync.OnceValue(func() *screens.App {
 			alarmPanel.Screen,
 			timers.Screen,
 			climate.Screen,
+			dashboards.Get().Screens(look),
 			apps.Get().Screens(look),
 		}, mirrors...),
 	})
