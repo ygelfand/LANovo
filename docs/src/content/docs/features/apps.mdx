@@ -83,6 +83,28 @@ The action name comes from the display's name: a display named Kitchen has
 example to open **Media** when music starts. An unknown app fails with the list of IDs the
 display has.
 
+## Custom dashboards
+
+Up to six Home Assistant dashboards can become apps of their own, each with its own name, icon
+and app ID. They show in **Apps**, can be starred into the dock, and open with the **open app**
+action like any other app. They sign in as the user chosen under **Settings → Dashboard → Show
+as**, so set that up first (see [Home Assistant dashboards](/use/dashboards/#home-assistant)).
+
+Set them up on the display's [web page](/use/web/#settings), in the **Custom dashboards**
+section, on the tabs **Dashboard 1** to **Dashboard 6**:
+
+- **Name**: the app's name in **Apps** and the dock
+- **Dashboard**: the Home Assistant dashboard it opens; **None** turns the slot off
+- **View**: the view to open; **First view** opens the dashboard's first
+- **App ID**: the ID for the **open app** action; empty uses `dashboard1` to `dashboard6`
+- **Icon**: picked from a list of icons that suit dashboards; **Default** uses
+  `mdi:view-dashboard-variant`. Through the [API](/use/web/#api), any `mdi:` icon the display has
+  is accepted
+
+A new name, dashboard or view applies the next time the app opens. Turning a slot on or off, a
+new app ID or a new icon needs a restart before the app can be used: switch on **Restart to
+apply**, on the **Apply changes** tab, to restart LANovo right away.
+
 ## Media
 
 Open **Media** for the full player: artwork, track information, playback controls and volume.
