@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"sync"
 
+	sharedtimer "github.com/ygelfand/libcountertop/pkg/assistant/timer"
 	"github.com/ygelfand/libcountertop/pkg/display/desktop"
 	"github.com/ygelfand/libcountertop/pkg/homeassistant/people"
 	"github.com/ygelfand/libcountertop/pkg/input/textentry"
@@ -22,17 +23,23 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/alarm"
 	"github.com/ygelfand/LANovo/internal/feature/alerts"
 	"github.com/ygelfand/LANovo/internal/feature/api"
+	"github.com/ygelfand/LANovo/internal/feature/apps"
 	"github.com/ygelfand/LANovo/internal/feature/broadcast"
 	"github.com/ygelfand/LANovo/internal/feature/call"
+	"github.com/ygelfand/LANovo/internal/feature/dashboards"
 	"github.com/ygelfand/LANovo/internal/feature/dhcp"
 	"github.com/ygelfand/LANovo/internal/feature/discovery"
+	"github.com/ygelfand/LANovo/internal/feature/feedback"
+	"github.com/ygelfand/LANovo/internal/feature/firmware"
 	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
 	"github.com/ygelfand/LANovo/internal/feature/network"
+	"github.com/ygelfand/LANovo/internal/feature/timer"
 	"github.com/ygelfand/LANovo/internal/feature/voicematch"
 	"github.com/ygelfand/LANovo/internal/feature/web"
 	"github.com/ygelfand/LANovo/internal/hardware/display"
 	hwtouch "github.com/ygelfand/LANovo/internal/hardware/touch"
 	"github.com/ygelfand/LANovo/internal/layout"
+	"github.com/ygelfand/LANovo/internal/update"
 )
 
 type componentFrontend struct{ *webapi.API }
@@ -50,6 +57,7 @@ var get = sync.OnceValue(func() *webapi.API {
 		Logo:     webapi.Logo{Light: brand.LogoLight, Dark: brand.LogoDark},
 		Pages: map[string]http.Handler{
 			"alarms":    alarm.Get().Handler(alerts.Get().Tones),
+			"timers":    sharedtimer.Handler(timer.Get()),
 			"call":      call.Get().Handler(discovery.Get().Peers),
 			"broadcast": broadcast.Get().WebHandler(),
 			"voices":    voicematch.Get().Handler(householdPeople),
@@ -69,7 +77,15 @@ var get = sync.OnceValue(func() *webapi.API {
 			}
 			return ""
 		},
-		Wifi: network.Get().Wifi(),
+		Wifi:     network.Get().Wifi(),
+		Firmware: firmware.Get(),
+		Sounds: map[string]webapi.Sounds{
+			"feedback": feedback.Get(),
+			"alerts":   alerts.Get(),
+		},
+		Tones:     alerts.Get(),
+		AppGroups: apps.Get(),
+		Restart:   restarter{},
 	})
 	component.Settings.Add(a.Controls())
 	return a
@@ -107,3 +123,9 @@ func device() webapi.Device {
 		Version: layout.Version,
 	}
 }
+
+// restarter restarts LANovo, which custom dashboards wait on to show their changes.
+type restarter struct{}
+
+func (restarter) Needed() bool       { return dashboards.Get().Stale() }
+func (restarter) Restart(why string) { update.Restart(why) }

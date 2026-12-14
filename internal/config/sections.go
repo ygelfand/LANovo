@@ -71,4 +71,9 @@ var (
 		func() *storage.Store[Config] { return store().Store },
 		func(c *Config) *Dock { return &c.Dock },
 	)
+
+	DashboardsSection = storage.Bind(
+		func() *storage.Store[Config] { return store().Store },
+		func(c *Config) *Dashboards { return &c.Dashboards },
+	)
 )
