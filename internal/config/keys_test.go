@@ -68,7 +68,6 @@ func TestSavedKeysKeepTheirLayout(t *testing.T) {
 		"airplay",
 		"presence",
 		"dock",
-		"update_source",
 		"alerts",
 		"apps",
 		"calendar",

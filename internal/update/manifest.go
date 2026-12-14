@@ -53,6 +53,12 @@ func FetchTag(ctx context.Context, repo, tag string) (Manifest, error) {
 	return fetch(ctx, releases.Manifest(repo, tag))
 }
 
+func At(ctx context.Context, address string) (Manifest, error) {
+	ctx, cancel := context.WithTimeout(ctx, manifestTimeout)
+	defer cancel()
+	return fetch(ctx, address)
+}
+
 func Releases(ctx context.Context, repo string) ([]releases.Release, error) {
 	return releases.List(ctx, repo)
 }
