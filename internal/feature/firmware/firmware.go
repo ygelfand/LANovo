@@ -23,6 +23,7 @@ var get = sync.OnceValue(func() *firmware.Firmware[update.Manifest] {
 		Settings:  settings{},
 		Product:   layout.Manufacturer,
 		Version:   layout.Version,
+		Repo:      update.Official,
 		Channels:  config.Labels(update.Channels()),
 		OnFailure: feedback.Failure,
 		Reconnect: func() { component.Reconnect.Emit(struct{}{}) },
@@ -62,6 +63,10 @@ func (source) Fetch(ctx context.Context, label string) (update.Manifest, error) 
 	return update.Fetch(ctx, c)
 }
 
+func (source) At(ctx context.Context, address string) (update.Manifest, error) {
+	return update.At(ctx, address)
+}
+
 func (source) Describe(m update.Manifest) firmware.Release {
 	return firmware.Release{Version: m.Version, Notes: m.Notes, ReleaseURL: m.ReleaseURL}
 }
@@ -72,14 +77,12 @@ func (source) Install(ctx context.Context, m update.Manifest, progress func(floa
 
 func (source) Restart(why string) { update.Restart(why) }
 
-func (source) Builds(
-	ctx context.Context,
-) ([]releases.Release, error) {
-	return update.Releases(ctx)
+func (source) Builds(ctx context.Context, repo string) ([]releases.Release, error) {
+	return update.Releases(ctx, repo)
 }
 
-func (source) FetchBuild(ctx context.Context, version string) (update.Manifest, error) {
-	return update.FetchTag(ctx, version)
+func (source) FetchBuild(ctx context.Context, repo, version string) (update.Manifest, error) {
+	return update.FetchTag(ctx, repo, version)
 }
 
 type settings struct{}
@@ -87,3 +90,4 @@ type settings struct{}
 func (settings) Read() schema.Update        { return config.Get().Update }
 func (settings) Channel(v string) error     { return config.Set().Update().Channel(v) }
 func (settings) LastVersion(v string) error { return config.Set().Update().LastVersion(v) }
+func (settings) Source(v string) error      { return config.Set().Update().Source(v) }

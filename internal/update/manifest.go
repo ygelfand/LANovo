@@ -47,13 +47,21 @@ func Fetch(ctx context.Context, c Channel) (Manifest, error) {
 	return fetch(ctx, url)
 }
 
-func FetchTag(ctx context.Context, tag string) (Manifest, error) {
+func FetchTag(ctx context.Context, repo, tag string) (Manifest, error) {
 	ctx, cancel := context.WithTimeout(ctx, manifestTimeout)
 	defer cancel()
 	return fetch(ctx, releases.Manifest(repo, tag))
 }
 
-func Releases(ctx context.Context) ([]releases.Release, error) { return releases.List(ctx, repo) }
+func At(ctx context.Context, address string) (Manifest, error) {
+	ctx, cancel := context.WithTimeout(ctx, manifestTimeout)
+	defer cancel()
+	return fetch(ctx, address)
+}
+
+func Releases(ctx context.Context, repo string) ([]releases.Release, error) {
+	return releases.List(ctx, repo)
+}
 
 func fetch(ctx context.Context, url string) (Manifest, error) {
 	var m Manifest

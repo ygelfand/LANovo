@@ -15,7 +15,7 @@ const (
 	Dev
 )
 
-const repo = "https://github.com/ygelfand/LANovo"
+const Official = "https://github.com/ygelfand/LANovo"
 
 func (c Channel) Label() string {
 	if c == Dev {
@@ -27,13 +27,13 @@ func (c Channel) Label() string {
 // api.github.com allows sixty unauthenticated requests an hour per address.
 func (c Channel) Manifest(ctx context.Context) (string, error) {
 	if c != Dev {
-		return repo + "/releases/latest/download/manifest.json", nil
+		return Official + "/releases/latest/download/manifest.json", nil
 	}
-	tag, err := releases.Newest(ctx, repo)
+	tag, err := releases.Newest(ctx, Official)
 	if err != nil {
 		return "", err
 	}
-	return releases.Manifest(repo, tag), nil
+	return releases.Manifest(Official, tag), nil
 }
 
 func Channels() []Channel { return []Channel{Stable, Dev} }
