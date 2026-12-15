@@ -12,6 +12,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/lovelace"
 	"github.com/ygelfand/LANovo/internal/feature/product"
 	"github.com/ygelfand/LANovo/internal/feature/shell"
+	"github.com/ygelfand/LANovo/internal/feature/tessera"
 )
 
 func init() {
@@ -25,6 +26,7 @@ var Get = sync.OnceValue(func() *Dashboards {
 		product.Get(),
 		config.DashboardsSection,
 		lovelace.Get(),
+		tessera.Firmware(),
 		shell.Get(),
 		apps.Get().Apps,
 	)}
