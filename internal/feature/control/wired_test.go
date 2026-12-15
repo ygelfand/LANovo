@@ -29,8 +29,6 @@ var coverage = settingtest.Shared.With(settingtest.Coverage{
 		"Dock.Light.Level": "the same",
 		"Dock.Flash":       "Home Assistant's alarm flash switch, on boards with a charging base",
 
-		"Dashboards.List": "the custom dashboards setting, written whole as JSON",
-
 		"Volume.Main":     "the volume command sets these, by stream",
 		"Volume.Media":    "the volume command",
 		"Volume.Alerts":   "the volume command",

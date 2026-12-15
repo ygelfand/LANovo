@@ -16,6 +16,7 @@ var (
 	FeedbackSection   = sections.Feedback
 	APISection        = sections.API
 	AppsSection       = sections.Apps
+	DashboardsSection = sections.Dashboards
 	NetworkSection    = sections.Network
 	CallSection       = sections.Call
 	CastSection       = sections.Cast
@@ -70,10 +71,5 @@ var (
 	DockSection = storage.Bind(
 		func() *storage.Store[Config] { return store().Store },
 		func(c *Config) *Dock { return &c.Dock },
-	)
-
-	DashboardsSection = storage.Bind(
-		func() *storage.Store[Config] { return store().Store },
-		func(c *Config) *Dashboards { return &c.Dashboards },
 	)
 )

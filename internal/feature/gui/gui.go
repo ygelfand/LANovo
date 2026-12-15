@@ -141,9 +141,6 @@ var Get = sync.OnceValue(func() *screens.App {
 	for _, a := range homecontrol.Get().Apps() {
 		apps.Get().Add(a)
 	}
-	for _, a := range dashboards.Get().Apps() {
-		apps.Get().Add(a)
-	}
 	var mirrors []func(shell.View) *screens.Screen
 	if board.Current().CameraWidth > 0 {
 		m := mirror.New(

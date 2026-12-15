@@ -15,7 +15,6 @@ type Config struct {
 	Presence   Presence   `json:"presence"`
 	Speaker    Speaker    `json:"speaker"`
 	Dock       Dock       `json:"dock"`
-	Dashboards Dashboards `json:"dashboards"`
 }
 
 const metricsInterval = 60

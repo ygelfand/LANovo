@@ -26,7 +26,6 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/apps"
 	"github.com/ygelfand/LANovo/internal/feature/broadcast"
 	"github.com/ygelfand/LANovo/internal/feature/call"
-	"github.com/ygelfand/LANovo/internal/feature/dashboards"
 	"github.com/ygelfand/LANovo/internal/feature/dhcp"
 	"github.com/ygelfand/LANovo/internal/feature/discovery"
 	"github.com/ygelfand/LANovo/internal/feature/feedback"
@@ -39,7 +38,6 @@ import (
 	"github.com/ygelfand/LANovo/internal/hardware/display"
 	hwtouch "github.com/ygelfand/LANovo/internal/hardware/touch"
 	"github.com/ygelfand/LANovo/internal/layout"
-	"github.com/ygelfand/LANovo/internal/update"
 )
 
 type componentFrontend struct{ *webapi.API }
@@ -85,7 +83,6 @@ var get = sync.OnceValue(func() *webapi.API {
 		},
 		Tones:     alerts.Get(),
 		AppGroups: apps.Get(),
-		Restart:   restarter{},
 	})
 	component.Settings.Add(a.Controls())
 	return a
@@ -123,9 +120,3 @@ func device() webapi.Device {
 		Version: layout.Version,
 	}
 }
-
-// restarter restarts LANovo, which custom dashboards wait on to show their changes.
-type restarter struct{}
-
-func (restarter) Needed() bool       { return dashboards.Get().Stale() }
-func (restarter) Restart(why string) { update.Restart(why) }
