@@ -17,6 +17,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/dawnview"
 	"github.com/ygelfand/libcountertop/pkg/display/doorbellview"
 	"github.com/ygelfand/libcountertop/pkg/display/homealarmview"
+	"github.com/ygelfand/libcountertop/pkg/display/iptvapp"
 	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/mirror"
 	"github.com/ygelfand/libcountertop/pkg/display/musicapp"
@@ -69,6 +70,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
 	"github.com/ygelfand/LANovo/internal/feature/homecontrol"
 	"github.com/ygelfand/LANovo/internal/feature/idle"
+	featureiptv "github.com/ygelfand/LANovo/internal/feature/iptv"
 	featurejellyfin "github.com/ygelfand/LANovo/internal/feature/jellyfin"
 	"github.com/ygelfand/LANovo/internal/feature/lock"
 	"github.com/ygelfand/LANovo/internal/feature/lovelace"
@@ -242,6 +244,14 @@ var Get = sync.OnceValue(func() *screens.App {
 		Redraw: func() { featureshell.Get().Redraw() },
 	})
 	apps.Get().Add(twitchApp.App())
+	iptvApp := iptvapp.New(iptvapp.Options{
+		UI:      look,
+		Shell:   featureshell.Get(),
+		IPTV:    featureiptv.Get(),
+		Clock24: func() bool { return config.Get().Screen.Hours == schema.TwentyFourHour },
+		Redraw:  func() { featureshell.Get().Redraw() },
+	})
+	apps.Get().Add(iptvApp.App())
 	yt := youTube(look)
 	apps.Get().Add(yt.App())
 	sky := radarview.New(radarview.Options{
@@ -410,6 +420,7 @@ var Get = sync.OnceValue(func() *screens.App {
 			movies.Screen,
 			jellyfinApp.Screen,
 			twitchApp.Screen,
+			iptvApp.Screen,
 			yt.Screen,
 			sky.Screen,
 			cameras.Get().Screen,

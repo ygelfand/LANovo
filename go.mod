@@ -1,6 +1,6 @@
 module github.com/ygelfand/LANovo
 
-go 1.27.0
+go 1.27.3
 
 require (
 	charm.land/bubbles/v2 v2.0.0
@@ -10,7 +10,7 @@ require (
 	github.com/go-gui-org/go-gui v0.100.0
 	github.com/spf13/cobra v1.10.2
 	github.com/ygelfand/go-esphome-device v0.0.24
-	github.com/ygelfand/libcountertop v0.1.1-0.20261216002231-7a7834c7f88d
+	github.com/ygelfand/libcountertop v0.1.1-0.20261216174915-015d5e3727f2
 	golang.org/x/exp/shiny v0.0.0-20260908205506-85c1c2202aba
 )
 
@@ -18,16 +18,16 @@ require (
 	charm.land/huh/v2 v2.0.3 // indirect
 	filippo.io/cpace v0.0.0-20210101143347-24d601e2e469 // indirect
 	github.com/Sendspin/sendspin-go v1.8.2 // indirect
-	github.com/abema/go-mp4 v1.7.3 // indirect
+	github.com/abema/go-mp4 v1.7.4 // indirect
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/antzucaro/matchr v0.0.0-20221106193745-7bed6ef61ef9 // indirect
 	github.com/asticode/go-astikit v0.30.0 // indirect
-	github.com/asticode/go-astits v1.16.0 // indirect
+	github.com/asticode/go-astits v1.17.0 // indirect
 	github.com/at-wat/ebml-go v0.19.4 // indirect
 	github.com/atotto/clipboard v0.1.4 // indirect
 	github.com/beevik/ntp v1.5.0 // indirect
-	github.com/bluenviron/gohlslib/v2 v2.4.5 // indirect
-	github.com/bluenviron/mediacommon/v2 v2.9.5 // indirect
+	github.com/bluenviron/gohlslib/v2 v2.4.9 // indirect
+	github.com/bluenviron/mediacommon/v2 v2.10.1 // indirect
 	github.com/catppuccin/go v0.2.0 // indirect
 	github.com/charmbracelet/harmonica v0.2.0 // indirect
 	github.com/charmbracelet/ultraviolet v0.0.0-20260811164956-006e29f97886 // indirect
@@ -43,6 +43,8 @@ require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/flynn/noise v1.1.0 // indirect
+	github.com/gen2brain/aac v0.2.1 // indirect
+	github.com/gen2brain/demux v0.1.2 // indirect
 	github.com/gen2brain/jpegn v0.6.2 // indirect
 	github.com/go-chi/chi/v5 v5.5.0 // indirect
 	github.com/go-gui-org/go-glyph v1.29.3 // indirect
@@ -54,6 +56,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gopacket/gopacket v1.7.7 // indirect
 	github.com/gorilla/websocket v1.5.3 // indirect
+	github.com/gravity-zero/ac3go v0.0.0-20261007223721-c900a36ba623 // indirect
 	github.com/gtank/ristretto255 v0.1.2 // indirect
 	github.com/hajimehoshi/go-mp3 v0.3.4 // indirect
 	github.com/huatuo-ai/go-pcap v0.0.0-20261024150547-bf02efa66c5d // indirect
@@ -106,8 +109,8 @@ require (
 	github.com/srwiley/rasterx v0.0.0-20220730225603-2ab79fcdd4ef // indirect
 	github.com/tdewolff/parse/v2 v2.25.0 // indirect
 	github.com/tfriedel6/canvas v0.12.1 // indirect
-	github.com/tphakala/go-aac v0.7.0 // indirect
-	github.com/tphakala/simd v1.9.0 // indirect
+	github.com/tphakala/go-aac v0.7.1 // indirect
+	github.com/tphakala/simd v1.11.0 // indirect
 	github.com/u-root/uio v0.0.0-20230220225925-ffce2a382923 // indirect
 	github.com/ulikunitz/xz v0.5.17 // indirect
 	github.com/wlynxg/anet v0.0.5 // indirect
