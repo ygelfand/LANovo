@@ -2,6 +2,7 @@ package speaker
 
 import (
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -55,11 +56,12 @@ func (m *mediatek) power(out *alsa.Playback, on bool) error {
 		return fmt.Errorf("speaker: starting silence for the amplifier: %w", err)
 	}
 	err = mtkaudio.AmpOn(*m.chip, t)
-	if serr := stop(); err == nil && serr != nil {
-		err = fmt.Errorf("speaker: silence while loading the amplifier: %w", serr)
-	}
+	serr := stop()
 	if err != nil {
 		return err
+	}
+	if serr != nil {
+		slog.Warn("speaker: silence while loading the amplifier", "err", serr)
 	}
 	m.tables, m.loaded = t, true
 	return mtkaudio.AmpVolume(*m.chip, m.dB)

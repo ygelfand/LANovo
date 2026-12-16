@@ -2,6 +2,7 @@ package speaker
 
 import (
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/audio/alsa"
@@ -55,11 +56,12 @@ func (q *qualcomm) power(out *alsa.Playback, on bool) error {
 		return fmt.Errorf("speaker: starting silence for the amplifier: %w", err)
 	}
 	err = qcomaudio.AmpOn(*q.chip)
-	if serr := stop(); err == nil && serr != nil {
-		err = fmt.Errorf("speaker: silence while loading the amplifier: %w", serr)
-	}
+	serr := stop()
 	if err != nil {
 		return err
+	}
+	if serr != nil {
+		slog.Warn("speaker: silence while loading the amplifier", "err", serr)
 	}
 	q.loaded = true
 	return nil
