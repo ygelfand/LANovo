@@ -201,6 +201,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		Client: fetch.Client(musicapp.FetchTime),
 		Gate:   func(w *gogui.Window) gogui.View { return app.Gate(w) },
 		Redraw: func() { featureshell.Get().Redraw() },
+		Player: media.Card(),
 	})
 	apps.Get().Add(music.App())
 	tv := tvapp.New(tvapp.Options{
@@ -368,6 +369,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		YouTubeTVPage:   func() shell.View { return tv.Page() },
 		Player:          media.Get(),
 		PlayerPage:      media.Page,
+		Music:           music.OpenHere,
 		BluetoothSources: func() shell.View {
 			return sharedsettings.BluetoothSourcesPage(a2dp.Get(), featureshell.Get())
 		},
