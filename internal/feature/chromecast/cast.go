@@ -75,7 +75,8 @@ var host = sync.OnceValue(func() *engine.Host {
 			t := video.Target(display.Get(), board.Current().MaxFPS)
 			return t.Width, t.Height
 		},
-		Tuning: Tuning(),
+		WatchZone: clock.Get().WatchZone,
+		Tuning:    Tuning(),
 	})
 })
 
