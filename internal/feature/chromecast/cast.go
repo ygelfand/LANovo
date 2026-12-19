@@ -77,6 +77,7 @@ var host = sync.OnceValue(func() *engine.Host {
 		},
 		WatchZone: clock.Get().WatchZone,
 		Tuning:    Tuning(),
+		Driver:    engine.FindDriver(),
 	})
 })
 
