@@ -4,9 +4,7 @@ import (
 	"sync"
 
 	shared "github.com/ygelfand/libcountertop/pkg/audio/alerts"
-	"github.com/ygelfand/libcountertop/pkg/audio/tone"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
-	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 
 	"github.com/ygelfand/LANovo/internal/component"
 	"github.com/ygelfand/LANovo/internal/config"
@@ -21,9 +19,7 @@ var get = sync.OnceValue(func() *shared.Alerts {
 		config.AlertsSection,
 		component.DevicePlayback,
 		tones.Get(),
-		func(s tone.Sound, level float64) {
-			speaker.Sound().Sound(schema.StreamAlerts, level, s)
-		},
+		speaker.Sound(),
 	)
 	component.Settings.Add(a.Controls)
 	tones.Get().Changed.Listen(func(struct{}) { a.Refresh() })
