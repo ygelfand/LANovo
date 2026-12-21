@@ -31,6 +31,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/feedback"
 	"github.com/ygelfand/LANovo/internal/feature/firmware"
 	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
+	"github.com/ygelfand/LANovo/internal/feature/iptv"
 	"github.com/ygelfand/LANovo/internal/feature/network"
 	"github.com/ygelfand/LANovo/internal/feature/timer"
 	"github.com/ygelfand/LANovo/internal/feature/voicematch"
@@ -83,6 +84,7 @@ var get = sync.OnceValue(func() *webapi.API {
 		},
 		Tones:     alerts.Get(),
 		AppGroups: apps.Get(),
+		IPTV:      iptv.Get().Handler(),
 	})
 	component.Settings.Add(a.Controls())
 	return a
