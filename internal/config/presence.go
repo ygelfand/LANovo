@@ -2,6 +2,7 @@ package config
 
 type Presence struct {
 	Wake  bool `json:"wake"`
+	Dock  bool `json:"dock"`
 	Range int  `json:"range"`
 }
 

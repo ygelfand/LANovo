@@ -43,6 +43,7 @@ func basicPages() *sharedsettings.BasicPages {
 			Dashboard:   dashboard.Get(),
 			Clocks:      clocks,
 			Idle:        idlePages(),
+			Dock:        dockPage,
 			UISize:      uiSize,
 			Home:        homecontrol.Get(),
 			HA:          homeassistant.Get(),

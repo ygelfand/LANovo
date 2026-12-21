@@ -85,6 +85,14 @@ func sensorsPage() *sharedshell.Page {
 	)
 }
 
+func dockPage() *sharedshell.Page {
+	return sharedsettings.PresenceDockPage(
+		sensors.Table,
+		func() config.Presence { return config.Get().Presence },
+		sensors.SetPresence,
+	)
+}
+
 func uiSize() string {
 	if s := config.Get().Screen.Size; s != "" {
 		return s

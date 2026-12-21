@@ -45,6 +45,22 @@ func Table() *setting.Table[config.Presence] {
 				},
 			},
 			{
+				Name:  "dock",
+				Group: PresenceGroup,
+				ID:    "presence_dock",
+				Icon:  "mdi:dock-right",
+				Kind:  setting.Toggle,
+				Read:  func(p *config.Presence) string { return setting.OnOff(p.Dock) },
+				Write: func(p *config.Presence, v string) error {
+					on, ok := setting.Boolean(v)
+					if !ok {
+						return Table().MustRow("dock").Bad(v, "on or off")
+					}
+					p.Dock = on
+					return nil
+				},
+			},
+			{
 				Name:   "range",
 				Group:  PresenceGroup,
 				ID:     "presence_range",

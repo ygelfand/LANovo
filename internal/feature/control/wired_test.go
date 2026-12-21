@@ -17,6 +17,7 @@ var coverage = settingtest.Shared.With(settingtest.Coverage{
 		"Microphone.Denoise":        "microphone.denoise",
 		"Microphone.Sensitivity":    "microphone.sensitivity",
 		"Presence.Wake":             "presence.wake",
+		"Presence.Dock":             "presence.dock",
 		"Presence.Range":            "presence.range",
 		"Speaker.EQ":                "speaker.eq",
 	},

@@ -39,6 +39,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/hardware/display"
 	hwtouch "github.com/ygelfand/LANovo/internal/hardware/touch"
 	"github.com/ygelfand/LANovo/internal/layout"
+	"github.com/ygelfand/LANovo/internal/logging"
 )
 
 type componentFrontend struct{ *webapi.API }
@@ -85,6 +86,7 @@ var get = sync.OnceValue(func() *webapi.API {
 		Tones:     alerts.Get(),
 		AppGroups: apps.Get(),
 		IPTV:      iptv.Get().Handler(),
+		Logging:   logging.Log,
 	})
 	component.Settings.Add(a.Controls())
 	return a

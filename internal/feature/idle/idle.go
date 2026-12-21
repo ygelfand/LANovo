@@ -61,8 +61,15 @@ func Get() *Idle {
 		shared.Night.Listen(sensors.Get().Night)
 		component.Settings.Add(shared.Settings())
 		sensors.Get().Arrived.Listen(func(near bool) {
-			if near && config.Get().Presence.Wake {
+			if !near {
+				return
+			}
+			p := config.Get().Presence
+			if p.Wake {
 				shared.Wake()
+			}
+			if p.Dock {
+				drawer.Get().Reveal()
 			}
 		})
 		drawer.Get().Add(shared.Rail())

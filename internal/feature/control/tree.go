@@ -153,7 +153,7 @@ func telling() []*cobra.Command {
 			Short:     "Read or change how much goes to logcat, until lanovod restarts",
 			Args:      cobra.MaximumNArgs(1),
 			ValidArgs: []string{"debug", "info", "warn", "error"},
-		}, func(args []string) (string, error) { return harness.LogLevel(&logging.Log.Level, args) }),
+		}, func(args []string) (string, error) { return harness.LogLevel(logging.Log, args) }),
 		harness.PeersCommand(discovery.Get().Peers),
 		i2ccmd.Command(),
 	}
