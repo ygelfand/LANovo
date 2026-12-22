@@ -35,9 +35,10 @@ func init() {
 
 type Detect struct {
 	*detect.Engine
-	stop   *detect.StopWord
-	pryon  *detect.PryonSwitch
-	gemini *detect.GeminiSwitch
+	chooser *detect.Chooser
+	stop    *detect.StopWord
+	pryon   *detect.PryonSwitch
+	gemini  *detect.GeminiSwitch
 }
 
 var (
@@ -76,7 +77,10 @@ func newDetect() *Detect {
 		}
 	}
 
-	d := &Detect{Engine: e}
+	d := &Detect{
+		Engine:  e,
+		chooser: &detect.Chooser{Engine: e, Count: wakeword.Slots, Pending: wake.Lib().Pending},
+	}
 	reload := func() {
 		wake.Lib().Reload()
 		if err := e.Load(); err != nil {
@@ -113,7 +117,12 @@ func newDetect() *Detect {
 		return nil
 	}
 
-	voice.Get().OnWakeWord(d.load, diag.Get().Measure)
+	again := voice.Get().OnWakeWord(d.load, diag.Get().Measure)
+	wake.Lib().Fetched.Listen(func(struct{}) {
+		if again() {
+			component.Reconnect.Emit(struct{}{})
+		}
+	})
 
 	mic.Get().Speech.Listen(func(f mic.Frame) {
 		if privacy.Get().MicMuted() || call.Get().PausesWake() {
@@ -136,6 +145,6 @@ func (d *Detect) Gemini() *detect.GeminiSwitch { return d.gemini }
 func (d *Detect) Restore(c config.Config)      { d.stop.Restore(c.Wake.Stop.Threshold) }
 
 func (d *Detect) load(ids []string) []string {
-	accepted, _ := detect.Choose(d.Engine, wake.Lib().Ensure(ids), ids, wakeword.Slots)
+	accepted, _ := d.chooser.Choose(wake.Lib().Ensure(ids), ids)
 	return accepted
 }

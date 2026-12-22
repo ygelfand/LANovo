@@ -30,6 +30,8 @@ var get = sync.OnceValue(func() *sharedplayer.Player {
 		Media:       media.Get(),
 		Queue:       musicassistant.Build(product.Get(), ClientID, media.Get().Changed),
 		Favorite:    musicassistant.BuildLikes(product.Get(), ClientID),
+		Waveform:    musicassistant.BuildWaveforms(product.Get(), ClientID),
+		Seeker:      musicassistant.BuildSeeker(product.Get(), ClientID),
 	})
 	component.Settings.Add(p.Settings())
 	return p

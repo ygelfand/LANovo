@@ -320,6 +320,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		},
 		UI:           look,
 		Weather:      config.WeatherSection,
+		Media:        config.MediaSection,
 		Brand:        theme.Brand,
 		Logo:         lanovoui.Logo().Light,
 		Night:        lanovoui.Logo().Dark,
@@ -373,9 +374,11 @@ var Get = sync.OnceValue(func() *screens.App {
 		BluetoothSources: func() shell.View {
 			return sharedsettings.BluetoothSourcesPage(a2dp.Get(), featureshell.Get())
 		},
-		Lyrics:  lyrics.Build(product.Get()),
-		Volume:  volume.Get(),
-		Streams: config.Streams(),
+		Caster:   chromecast.Caster(),
+		Channels: iptvApp,
+		Lyrics:   lyrics.Build(product.Get()),
+		Volume:   volume.Get(),
+		Streams:  config.Streams(),
 
 		Upgrade: func() widgets.Upgrade {
 			if up := firmware.Get().Upgrade(); up.Active() {
@@ -436,5 +439,6 @@ var Get = sync.OnceValue(func() *screens.App {
 			apps.Get().Screens(look),
 		}, mirrors...),
 	})
+	apps.Get().Add(app.CastApp())
 	return app
 })

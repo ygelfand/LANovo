@@ -130,7 +130,7 @@ func showing() []*cobra.Command {
 		screencmd.Warning(nws.Get),
 		screencmd.Wallpaper(poster.Get),
 		screencmd.Reload(lovelace.Get),
-		screencmd.Dashboard(lovelace.Get),
+		screencmd.Engine(chromecast.Engine),
 		screencmd.App(func() []sharedapps.App { return apps.Get().List() }),
 		says(&cobra.Command{
 			Use:   "stack",

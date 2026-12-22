@@ -19,6 +19,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/media/cast/engine"
 	"github.com/ygelfand/libcountertop/pkg/media/cast/protocols/webreceiver"
 	"github.com/ygelfand/libcountertop/pkg/media/castreceiver"
+	"github.com/ygelfand/libcountertop/pkg/media/castto"
 	"github.com/ygelfand/libcountertop/pkg/media/playback"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 	"github.com/ygelfand/libcountertop/pkg/runtime/control/castcmd"
@@ -137,7 +138,9 @@ func build() *castreceiver.Receiver {
 			GroupTurns: speaker.Sound().Backgrounds(),
 			GroupMedia: media.Get(),
 			Video: func() playback.Target {
-				return video.Target(display.Get(), board.Current().MaxFPS)
+				t := video.Target(display.Get(), board.Current().MaxFPS)
+				t.DecodeWidth, t.DecodeHeight = board.Current().DecodeWidth, board.Current().DecodeHeight
+				return t
 			},
 			Output: func(ended func()) playback.Output {
 				o := playout.New()
@@ -218,3 +221,13 @@ var castID = sync.OnceValue(func() string {
 })
 
 func ID() string { return castID() }
+
+var caster = sync.OnceValue(func() *castto.Caster {
+	return castto.New(castto.Options{
+		Self:   ID,
+		Media:  func() castto.Media { return media.Get() },
+		Volume: sharedvolume.Muting(volume.Get(), config.StreamMedia),
+	})
+})
+
+func Caster() *castto.Caster { return caster() }
