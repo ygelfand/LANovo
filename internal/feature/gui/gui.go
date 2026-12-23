@@ -29,6 +29,7 @@ import (
 	sharedsettings "github.com/ygelfand/libcountertop/pkg/display/settings"
 	"github.com/ygelfand/libcountertop/pkg/display/shell"
 	"github.com/ygelfand/libcountertop/pkg/display/shopping"
+	"github.com/ygelfand/libcountertop/pkg/display/stremioapp"
 	"github.com/ygelfand/libcountertop/pkg/display/syncview"
 	"github.com/ygelfand/libcountertop/pkg/display/thermostatview"
 	"github.com/ygelfand/libcountertop/pkg/display/timerapp"
@@ -90,6 +91,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/sensors"
 	"github.com/ygelfand/LANovo/internal/feature/settings"
 	featureshell "github.com/ygelfand/LANovo/internal/feature/shell"
+	featurestremio "github.com/ygelfand/LANovo/internal/feature/stremio"
 	"github.com/ygelfand/LANovo/internal/feature/tessera"
 	"github.com/ygelfand/LANovo/internal/feature/thermostat"
 	"github.com/ygelfand/LANovo/internal/feature/timer"
@@ -253,6 +255,13 @@ var Get = sync.OnceValue(func() *screens.App {
 		Redraw:  func() { featureshell.Get().Redraw() },
 	})
 	apps.Get().Add(iptvApp.App())
+	stremioApp := stremioapp.New(stremioapp.Options{
+		UI:      look,
+		Shell:   featureshell.Get(),
+		Stremio: featurestremio.Get(),
+		Redraw:  func() { featureshell.Get().Redraw() },
+	})
+	apps.Get().Add(stremioApp.App())
 	yt := youTube(look)
 	apps.Get().Add(yt.App())
 	sky := radarview.New(radarview.Options{
@@ -426,6 +435,7 @@ var Get = sync.OnceValue(func() *screens.App {
 			jellyfinApp.Screen,
 			twitchApp.Screen,
 			iptvApp.Screen,
+			stremioApp.Screen,
 			yt.Screen,
 			sky.Screen,
 			cameras.Get().Screen,

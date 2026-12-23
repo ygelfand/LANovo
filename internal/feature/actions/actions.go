@@ -8,6 +8,7 @@ import (
 	shared "github.com/ygelfand/libcountertop/pkg/actions"
 	sharedha "github.com/ygelfand/libcountertop/pkg/homeassistant"
 	"github.com/ygelfand/libcountertop/pkg/homeassistant/yttv"
+	"github.com/ygelfand/libcountertop/pkg/media/stremio"
 	"github.com/ygelfand/libcountertop/pkg/media/xtream"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
@@ -26,6 +27,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/media"
 	"github.com/ygelfand/LANovo/internal/feature/recipes"
 	"github.com/ygelfand/LANovo/internal/feature/states"
+	featurestremio "github.com/ygelfand/LANovo/internal/feature/stremio"
 	"github.com/ygelfand/LANovo/internal/feature/tv"
 )
 
@@ -39,8 +41,9 @@ var get = sync.OnceValue(func() *Actions {
 	a.reg.Add(broadcast.Get().Action())
 	a.reg.Add(alarm.Get().VoiceAction())
 	a.reg.Add(activity.Get().VoiceAction())
-	a.reg.Add(tv.Get().VoiceAction(tvService(schema.TVYouTube), xtream.Ending))
-	a.reg.Add(iptv.Get().VoiceAction(tvService(schema.TVIPTV), yttv.Ending))
+	a.reg.Add(tv.Get().VoiceAction(tvService(schema.TVYouTube), xtream.Ending, stremio.Ending))
+	a.reg.Add(iptv.Get().VoiceAction(tvService(schema.TVIPTV), yttv.Ending, stremio.Ending))
+	a.reg.Add(featurestremio.Get().VoiceAction(func() bool { return false }))
 	a.reg.Add(recipes.Get().VoiceAction())
 	for _, action := range call.Get().ControlActions() {
 		a.reg.Add(action)
