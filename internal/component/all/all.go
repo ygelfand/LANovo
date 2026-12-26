@@ -54,6 +54,7 @@ import (
 	_ "github.com/ygelfand/LANovo/internal/feature/thermostat"
 	_ "github.com/ygelfand/LANovo/internal/feature/timer"
 	_ "github.com/ygelfand/LANovo/internal/feature/triggers"
+	_ "github.com/ygelfand/LANovo/internal/feature/usbpower"
 	_ "github.com/ygelfand/LANovo/internal/feature/vision"
 	_ "github.com/ygelfand/LANovo/internal/feature/visuals"
 	_ "github.com/ygelfand/LANovo/internal/feature/voice"

@@ -5,6 +5,7 @@ import (
 	sharedshell "github.com/ygelfand/libcountertop/pkg/display/shell"
 	"github.com/ygelfand/libcountertop/pkg/display/syncview"
 
+	"github.com/ygelfand/LANovo/internal/board"
 	"github.com/ygelfand/LANovo/internal/feature/access"
 	"github.com/ygelfand/LANovo/internal/feature/alerts"
 	"github.com/ygelfand/LANovo/internal/feature/chromecast"
@@ -21,6 +22,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/privacy"
 	"github.com/ygelfand/LANovo/internal/feature/screen"
 	"github.com/ygelfand/LANovo/internal/feature/shell"
+	"github.com/ygelfand/LANovo/internal/feature/usbpower"
 	"github.com/ygelfand/LANovo/internal/feature/visuals"
 	"github.com/ygelfand/LANovo/internal/ui/visual"
 )
@@ -52,6 +54,7 @@ func basicPages() *sharedsettings.BasicPages {
 			Updates:     firmware.Get(),
 			Lock:        lock.Get().Gate(),
 			HomeKey:     network.Get(),
+			USBPower:    usbPower(),
 			Media:       media.Get(),
 			Player:      media.Card(),
 			Sponsor:     servicePages(),
@@ -61,4 +64,11 @@ func basicPages() *sharedsettings.BasicPages {
 			Thumbnail:   visual.Thumbs().Fit,
 		},
 	)
+}
+
+func usbPower() sharedsettings.Switch {
+	if !board.Current().Has(board.USBPower) {
+		return nil
+	}
+	return usbpower.Get()
 }

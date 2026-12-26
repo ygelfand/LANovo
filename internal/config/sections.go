@@ -74,4 +74,9 @@ var (
 		func() *storage.Store[Config] { return store().Store },
 		func(c *Config) *Dock { return &c.Dock },
 	)
+
+	USBSection = storage.Bind(
+		func() *storage.Store[Config] { return store().Store },
+		func(c *Config) *USB { return &c.USB },
+	)
 )

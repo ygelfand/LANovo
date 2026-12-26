@@ -65,7 +65,7 @@ The Wi‑Fi network, IP and MAC address, router and DHCP lease, all read-only. C
 | Cast receiver → | Chromecast, with a page per app ([below](#cast-receiver)) | Off | `switch.<device>_playback_cast_receiver` |
 | AirPlay | Mirror the screen and sound from a Mac, iPhone or iPad ([Music and casting](/features/music/#airplay)) | Off | `switch.<device>_playback_airplay` |
 | Intercom → | Calls with other devices ([below](#intercom)) | | |
-| Bluetooth proxy | A Bluetooth LE proxy for Home Assistant | Off | `switch.<device>_bluetooth_proxy` |
+| Bluetooth proxy → | A [Bluetooth LE proxy](/features/bluetooth/) for Home Assistant, and how much radio time it spends scanning: 9, 5, 2 or 1% | Off, 9% | `switch.<device>_bluetooth_proxy`, `select.<device>_bluetooth_scanning` |
 | Bluetooth speaker → | Play from a phone over Bluetooth, and choose between connected devices ([Music and casting](/features/music/#bluetooth-speaker)) | Off | `switch.<device>_bluetooth_speaker` |
 | Camera stream → | RTSP and ONVIF, with a username and password ([below](#camera-stream)) | Off | `switch.<device>_camera_rtsp_server` |
 
@@ -339,6 +339,7 @@ the display; [config sync](/use/configuration/#config-sync) doesn't copy them.
 | Software update | Version, channel (stable or development), check for updates, and other versions to install ([Updates](/features/updates/)) | Stable | `select.<device>_update_channel`, `update.<device>_firmware`, `select.<device>_install_version` |
 | Settings Lock | A PIN for this Settings menu ([below](#settings-lock)) | Off | `text.<device>_settings_lock` |
 | Home key | Which devices are in your home, for calls and broadcasts ([Intercom](/features/intercom/#home-key)) | None | `text.<device>_home_key` |
+| USB power | First Smart Clock only: charge a phone from the USB port. Off while a computer is connected | Off | USB power (switch) |
 
 ### Settings Lock
 

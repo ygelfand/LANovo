@@ -129,6 +129,10 @@ func dialPage() *sharedshell.Page {
 	return sharedsettings.ServicePage(say.T("features.dial"), chromecast.Dial().Settings())
 }
 
+func proxyPage() *sharedshell.Page {
+	return sharedsettings.ServicePage(say.T("features.proxy"), bluetooth.Get().Controls())
+}
+
 func airplayPage() *sharedshell.Page {
 	return sharedsettings.ServicePage(say.T("features.airplay"), airplay.Get().Settings())
 }
@@ -148,7 +152,7 @@ func featuresPage() *sharedshell.Page {
 			{Key: "features.dial", Page: func() sharedshell.View { return dialPage() }},
 			{Key: "features.airplay", Page: func() sharedshell.View { return airplayPage() }},
 			{Key: "call.settings", Page: func() sharedshell.View { return callsPage() }},
-			{Key: "features.proxy", On: c.Bluetooth.Proxy, Set: bluetooth.Get().SetProxy},
+			{Key: "features.proxy", Page: func() sharedshell.View { return proxyPage() }},
 			{
 				Key: "features.speaker",
 				Page: func() sharedshell.View {

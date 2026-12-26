@@ -107,6 +107,9 @@ type Board struct {
 	// USB vendor:product.
 	ChargeBase string
 
+	// Pins that put 5 V on the USB port, in switch-on order.
+	USBPower []int
+
 	Root string
 
 	BootImageRC bool
@@ -124,6 +127,7 @@ const (
 	SecureVideo Cap = 1 << iota
 	Camera
 	Dock
+	USBPower
 )
 
 func (b Board) Caps() Cap {
@@ -136,6 +140,9 @@ func (b Board) Caps() Cap {
 	}
 	if b.ChargeBase != "" {
 		c |= Dock
+	}
+	if len(b.USBPower) > 0 {
+		c |= USBPower
 	}
 	return c
 }

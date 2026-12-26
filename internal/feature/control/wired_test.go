@@ -29,6 +29,7 @@ var coverage = settingtest.Shared.With(settingtest.Coverage{
 		"Dock.Light.On":    "Home Assistant's night light, on boards with a charging base",
 		"Dock.Light.Level": "the same",
 		"Dock.Flash":       "Home Assistant's alarm flash switch, on boards with a charging base",
+		"USB.Power":        "usb.power, on boards that can power their USB port",
 
 		"Volume.Main":     "the volume command sets these, by stream",
 		"Volume.Media":    "the volume command",
