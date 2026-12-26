@@ -3,7 +3,7 @@ title: Intercom
 description: Calls and broadcasts between devices on your network.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Steps } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import intercom from '../../../assets/screens/intercom.webp';
 
@@ -41,10 +41,10 @@ from Home Assistant with the `call` action.
 
 ## Calling from Home Assistant
 
-With the [EchoLocal integration](/start/integration/), the display's card
-has a phone button: call the display from a dashboard in a browser or the Home Assistant app, with
-audio or video. Sound and video go straight between the browser and the display, so the browser has
-to be on the same network.
+With the [EchoLocal integration](/start/integration/), call a display from a dashboard in a browser
+or the Home Assistant app, with audio or video. Use the phone button on the display's card, or add a
+[call card](/start/integration/#the-call-card) with one or more displays. To call while you're out,
+see [Calling from outside your home](#calling-from-outside-your-home).
 
 During a video call, the button beside hang-up, or a double-click on the picture, goes full screen.
 
@@ -83,3 +83,54 @@ off in Home Assistant to stop taking them.
 
 From Home Assistant, the `broadcast` action takes a `message`: leave it empty to record from this
 display's microphone, or give the address of an audio clip to send.
+
+## Calling from outside your home
+
+Calls from a dashboard also work away from home, from any browser or phone that can open your Home
+Assistant over HTTPS. The call itself doesn't go through Home Assistant: sound and video go
+straight between the two ends when both networks allow it. Many home routers and mobile networks
+don't, and those calls need a relay, called a TURN server. Without one, a call can ring and be
+answered, then end with **Couldn't connect from this network**.
+
+Update the display and the EchoLocal integration, then set up one of these. Nothing needs
+changing on the display or your router, unless you run your own server at home.
+
+| Relay | Set up |
+|---|---|
+| **Home Assistant Cloud** | Nothing. The subscription includes a relay |
+| **Cloudflare** | A free account and two values to copy, [below](#cloudflare) |
+| **Your own TURN server** | Its address and login, [below](#your-own-turn-server) |
+
+Calls stay encrypted between the browser and the display; a relay can't see or hear them.
+
+<Aside type="caution">
+**Auto-answer** also answers calls from outside your home. Turn it off, or choose who it answers,
+on any display where you wouldn't want that.
+</Aside>
+
+### Cloudflare
+
+Cloudflare's relay is free for the first 1,000 GB each month. It isn't part of Cloudflare Tunnel, and
+works with or without one.
+
+<Steps>
+
+1. In the Cloudflare dashboard, open [**Realtime → TURN Server**](https://dash.cloudflare.com/?to=/:account/realtime/turn)
+   and create a TURN app. An SFU app doesn't work here.
+
+2. Copy its **Turn Token ID** and **API Token**. The token is shown only once.
+
+3. In Home Assistant, open **Settings → Devices & services → EchoLocal → Configure → Cloudflare
+   TURN**, paste both and submit. Home Assistant checks them with Cloudflare.
+
+4. Close and reopen the Home Assistant app, turn off Wi‑Fi, and call.
+
+</Steps>
+
+### Your own TURN server
+
+Under **Settings → Devices & services → EchoLocal → Configure → TURN server**, enter its addresses,
+such as `turn:turn.example.com:3478`, and its username and password. Every Home Assistant user
+receives this login, so don't reuse a password. Servers already listed under
+[`web_rtc`](https://www.home-assistant.io/integrations/web_rtc/) in Home Assistant's configuration
+are used too.

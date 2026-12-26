@@ -24,7 +24,7 @@ adds:
   recordings of each turn
 - [Voice actions](/features/voice/#voice-triggers) such as "call the kitchen" and "broadcast
   dinner is ready", and live video in the [Cameras app](/features/apps/#cameras)
-- [Calls to a display](/features/intercom/#calling-from-home-assistant) from a dashboard
+- [Calls to a display](/features/intercom/#calling-from-home-assistant) from a dashboard, at home or [away](/features/intercom/#calling-from-outside-your-home)
 - The [Music app](/features/music/#music-app) and the upcoming tracks in **Media**, with Home Assistant's Music Assistant integration
 - [Updates through Home Assistant](/features/updates/#without-internet-access) for a display without internet access
 
@@ -50,6 +50,8 @@ Its options, under the integration's **Configure**:
 - **Users device screens may show dashboards as**: the Home Assistant users a display can sign
   in as to show a [Home Assistant dashboard](/use/dashboards/#home-assistant). Nobody is allowed
   until you add a user here.
+- **TURN server** and **Cloudflare TURN**: a relay for
+  [calls from outside your home](/features/intercom/#calling-from-outside-your-home).
 
 <Image src={users} alt="The EchoLocal options with one user allowed on device screens" class="screen" />
 
@@ -76,6 +78,22 @@ help: true
 |---|---|
 | `device_id` | The display |
 | `help` | Show the **?** beside each setting. On by default |
+
+## The call card
+
+A smaller card for [calling](/features/intercom/#calling-from-home-assistant) one or more displays:
+**Edit dashboard → Add card → EchoLocal Call**. Each has a **Call** button, and a **Video** button if
+it has a camera. The buttons are gray while a display is offline or already on a call.
+
+```yaml
+type: custom:echolocal-call-card
+look: full
+```
+
+| Option | Does |
+|---|---|
+| `devices` | A list of device IDs. Leave it out to show every device that takes calls |
+| `look` | `compact` (the default): a row for each device. `tiles`: a small picture of each. `full`: one large picture, with a picker when there's more than one device |
 
 ## The dashboard
 
