@@ -133,6 +133,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		Shell:    featureshell.Get(),
 		Photos:   photos.Get(),
 		Settings: config.PhotosSection,
+		Palette:  look.Palette,
 		Page:     func() shell.View { return settings.Visuals().Photos() },
 		GPU:      gpu.Get(),
 		Display:  display.Get(),
