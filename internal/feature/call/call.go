@@ -6,6 +6,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/callvideo"
 	"github.com/ygelfand/libcountertop/pkg/display/callview"
 	sharedcall "github.com/ygelfand/libcountertop/pkg/media/call"
+	"github.com/ygelfand/libcountertop/pkg/media/call/ksintercom"
 	sharedcomponent "github.com/ygelfand/libcountertop/pkg/runtime/component"
 
 	"github.com/ygelfand/LANovo/internal/component"
@@ -29,6 +30,13 @@ func (c *componentCall) Restore(v config.Config) { c.Calls.Restore(v.Call) }
 var once sync.Once
 var shared *sharedcall.Calls
 
+var Kiosks = sync.OnceValue(func() *ksintercom.Intercom {
+	return ksintercom.New(ksintercom.Options{
+		Settings: config.CallSection,
+		Self:     discovery.Get().Self,
+	})
+})
+
 func Get() *sharedcall.Calls {
 	once.Do(func() {
 		shared = sharedcall.New(sharedcall.Dependencies{
@@ -48,6 +56,7 @@ func Get() *sharedcall.Calls {
 			}),
 			Messages: message.Get(),
 			Home:     homeassistant.Get(),
+			Exchange: Kiosks(),
 		})
 		component.Settings.Add(shared.Controls())
 	})

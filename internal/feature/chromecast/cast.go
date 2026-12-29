@@ -132,7 +132,7 @@ func build() *castreceiver.Receiver {
 			},
 			Volume: mediaVolume{},
 			GroupOutput: timed.NewOutput("cast group", groupSink{speaker.Get()}, timed.Controls{
-				Volume: sharedvolume.For(volume.Get(), config.StreamMedia),
+				Volume: sharedvolume.Muting(volume.Get(), config.StreamMedia),
 				Media:  media.Get(),
 			}),
 			GroupTurns: speaker.Sound().Backgrounds(),

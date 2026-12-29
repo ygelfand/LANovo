@@ -6,7 +6,6 @@ import (
 	sharedcmd "github.com/ygelfand/libcountertop/pkg/runtime/control/callcmd"
 
 	"github.com/ygelfand/LANovo/internal/feature/call"
-	"github.com/ygelfand/LANovo/internal/feature/discovery"
 )
 
 func calling() []*cobra.Command {
@@ -25,6 +24,6 @@ func calling() []*cobra.Command {
 	}
 }
 func dial(a []string) (string, error) {
-	return sharedcmd.Dial(call.Get(), discovery.Get().Peers(), a)
+	return sharedcmd.Dial(call.Get(), call.Get().Peers(), a)
 }
 func callState(a []string) (string, error) { return sharedcmd.State(call.Get(), a) }

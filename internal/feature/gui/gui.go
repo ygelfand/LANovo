@@ -54,6 +54,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/alerts"
 	"github.com/ygelfand/LANovo/internal/feature/apps"
 	"github.com/ygelfand/LANovo/internal/feature/assistant"
+	"github.com/ygelfand/LANovo/internal/feature/broadcast"
 	"github.com/ygelfand/LANovo/internal/feature/calendar"
 	"github.com/ygelfand/LANovo/internal/feature/call"
 	"github.com/ygelfand/LANovo/internal/feature/cameras"
@@ -122,9 +123,12 @@ var Get = sync.OnceValue(func() *screens.App {
 		UI:    look,
 		Shell: featureshell.Get(),
 		Calls: call.Get(),
-		Peers: discovery.Get(),
+		Peers: call.Get(),
 		Voice: sharedvolume.For(volume.Get(), config.StreamVoice),
 		Video: board.Current().CameraWidth > 0,
+		Muted: privacy.Get().MicMuted,
+
+		Broadcast: broadcast.Get(),
 	})
 	apps.Get().Add(calls.App())
 	apps.Get().Add(cameras.Get().App())

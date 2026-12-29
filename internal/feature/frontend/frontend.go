@@ -58,7 +58,7 @@ var get = sync.OnceValue(func() *webapi.API {
 		Pages: map[string]http.Handler{
 			"alarms":    alarm.Get().Handler(alerts.Get().Tones),
 			"timers":    sharedtimer.Handler(timer.Get()),
-			"call":      call.Get().Handler(discovery.Get().Peers),
+			"call":      call.Get().Handler(call.Get().Peers),
 			"broadcast": broadcast.Get().WebHandler(),
 			"voices":    voicematch.Get().Handler(householdPeople),
 			"desktop": desktop.New(

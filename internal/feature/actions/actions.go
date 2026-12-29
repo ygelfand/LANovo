@@ -21,7 +21,6 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/alarm"
 	"github.com/ygelfand/LANovo/internal/feature/broadcast"
 	"github.com/ygelfand/LANovo/internal/feature/call"
-	"github.com/ygelfand/LANovo/internal/feature/discovery"
 	"github.com/ygelfand/LANovo/internal/feature/homeassistant"
 	"github.com/ygelfand/LANovo/internal/feature/iptv"
 	"github.com/ygelfand/LANovo/internal/feature/media"
@@ -37,7 +36,7 @@ type Actions struct{ reg shared.Registry }
 
 var get = sync.OnceValue(func() *Actions {
 	a := &Actions{}
-	a.reg.Add(call.Get().Action(discovery.Get().Peers, board.Current().CameraWidth > 0))
+	a.reg.Add(call.Get().Action(call.Get().Peers, board.Current().CameraWidth > 0))
 	a.reg.Add(broadcast.Get().Action())
 	a.reg.Add(alarm.Get().VoiceAction())
 	a.reg.Add(activity.Get().VoiceAction())

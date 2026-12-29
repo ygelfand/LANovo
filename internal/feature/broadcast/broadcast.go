@@ -30,6 +30,7 @@ var Get = sync.OnceValue(func() *shared.Broadcaster {
 		Busy:     busy,
 		Messages: message.Get(),
 		Client:   discovery.Client(),
+		Kiosks:   call.Kiosks(),
 	})
 })
 
