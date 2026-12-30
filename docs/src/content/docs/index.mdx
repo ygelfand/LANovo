@@ -1,175 +1,138 @@
 ---
 title: LANovo
-description: Native Home Assistant dashboards, apps, voice, music, casting and video calls on Lenovo Smart Displays.
+description: Custom Home Assistant firmware for Lenovo Smart Displays. No Google.
 template: splash
 hero:
   title: LANovo
-  tagline: An open-source replacement for Google Assistant on supported smart displays, with Home Assistant Assist, dashboards, touchscreen apps, music, casting and video calls.
+  tagline: Custom Home Assistant firmware for Lenovo Smart Displays. No Google.
   image:
-    file: ../../assets/screens/apps.webp
+    file: ../../assets/screens/family.jpg
+    alt: Lenovo, JBL and Echo devices on a desk, all running LANovo or EchoLocal
   actions:
+    - text: Install it
+      link: /start/devices/
+      icon: right-arrow
     - text: Interface gallery
       link: /use/gallery/
       icon: open-book
-    - text: Supported hardware
-      link: '#hardware-and-installation'
-      icon: right-arrow
       variant: minimal
 ---
 
 import { Image } from 'astro:assets';
-import dashboard from '../../assets/screens/ivy-dash.png';
-import tessera from '../../assets/screens/tessera.webp';
-import apps from '../../assets/screens/apps.webp';
-import alarm from '../../assets/screens/app-home-alarm.webp';
-import intercom from '../../assets/screens/app-intercom.webp';
+import video from '../../assets/screens/video.webp';
+import youtube from '../../assets/screens/app-youtube.webp';
+import player from '../../assets/screens/app-media-demo.webp';
+import dashboard from '../../assets/screens/ha-dashboard.webp';
+import intercom from '../../assets/screens/intercom-rooms.webp';
+import calendar from '../../assets/screens/app-calendar.webp';
 import browser from '../../assets/screens/web-overview.webp';
-import fleet from '../../assets/screens/hacs-fleet.webp';
 
-LANovo uses the display's existing microphones, speakers, camera and sensors. It connects to
-Home Assistant through ESPHome and shares its software with
-[EchoLocal](https://www.echolocal.link).
+## Runs on
 
-**Hardware:** Smart Display 10 (**blueberry**), Smart Display 8 (**amber**), Smart Display 7 (**ivy**),
-JBL Link View (**opal**), ThinkSmart View (**penghu**), Smart Clock (**cube**) and Smart Clock 2
-(**helios**).
-Unlocking is required. [Check your model and installation requirements](/start/devices/).
-
-## Native dashboard and Tessera
-
-<div class="showcase">
-<div>
-
-The [native dashboard](/use/dashboards/) combines your choice of clock face with weather and tabs
-for lights, switches, cameras, doorbells and your home alarm. Add photo wallpaper, choose which
-entities appear, and group controls by room. Sensor-equipped displays can rotate automatically.
-
-[Rings](/use/dashboards/#rings) lays out your home as rings of floors, rooms, device types and
-devices: tap to zoom in, and tap a device to control it.
-
-[Tessera](/use/dashboards/#tessera) gives you custom pages designed in Home Assistant: climate,
-energy, media, sensors, locks, covers, buttons and other tiles, drawn by Tessera's own screen
-software.
-
-[Compare the dashboard modes →](/use/dashboards/)
-
-</div>
-<figure>
-<Image src={tessera} alt="A landscape Tessera dashboard with weather, clock, temperature, media and home controls" />
-<figcaption>Tessera with demonstration entities.</figcaption>
-</figure>
-</div>
-
-## Apps
-
-<Image src={apps} alt="The app launcher: Media, Alarms, Calendar, Intercom, Cameras, Doorbell, Photos, Home alarm, Lights, Switches, Mirror, Radar, Radio and Shopping list" />
-
-Open a [calendar or shopping list](/features/apps/), browse internet radio, watch animated weather
-radar, control lights and switches, or open your Home Assistant cameras. Keep favourite apps in the
-dock and drag to reorder them.
-
-The [Home alarm](/features/home-alarm/) app includes a keypad, zones, arm/disarm controls and a
-choice of designs. [Doorbells](/features/doorbell/) have event history and on-screen notifications.
-[Photos](/features/photos/) can fill the screen or appear behind the clock, from Immich or Google
-Photos.
-
-[See the apps and their setup →](/features/apps/)
-
-## Voice, music and casting
-
-- **[Assist](/features/voice/):** on-device wake-word detection, independent Home Assistant
-  pipelines, selectable feedback and a stop word without a wake word. Choose local or cloud
-  pipelines; manage custom wake words and review requests with the optional integration.
-- **[Music](/features/music/):** Home Assistant media playback and Music Assistant through
-  Sendspin, with a mini-player and full-screen controls. Use the display as a Bluetooth speaker or
-  mirror audio and video over AirPlay. Chromecast support is experimental.
-- **[Visual feedback](/use/visuals/):** choose visuals for microphone input, speaker output and
-  assistant states, with clocks, photos and visuals available as the screen saver.
-- **[Timers and saved alarms](/features/messages/):** voice controls, repeating schedules, snooze,
-  custom sounds, gentle volume and wake light. Automations can put messages on the screen.
-
-## Calls, cameras and notifications
-
-<div class="showcase flip">
-<div>
-
-[Intercom](/features/intercom/) makes audio and video calls between LANovo and EchoLocal devices.
-Call from a browser, set auto-answer rules, or record a broadcast for the household.
-
-The built-in [camera](/features/camera/) provides RTSP streams, ONVIF discovery and Home Assistant
-snapshots. Physical microphone mute and the camera shutter remain in control.
-
-[Doorbell events](/features/doorbell/), [messages](/features/messages/), timers and alarm-panel
-alerts can appear over what is already on screen.
-
-</div>
-<figure>
-<Image src={intercom} alt="Intercom directory showing LANovo and EchoLocal devices with call controls" />
-<figcaption>One intercom directory for both projects.</figcaption>
-</figure>
-</div>
-
-## Home Assistant and browser controls
-
-<div class="showcase">
-<div>
-
-The [browser interface](/use/web/) manages settings, alarms, calls and broadcasts. Search settings,
-download logs, export or import portable settings, or take live control of the screen. QR pairing
-lets a phone control the screen or type into its keyboard.
-
-ESPHome exposes settings, sensors and actions to Home Assistant. The optional
-[EchoLocal integration](/start/integration/) adds device cards, activity and recordings, custom
-wake words and tones, and Fleet comparison and settings sync across both projects.
-
-The [Bluetooth LE proxy and iBeacon](/features/bluetooth/) support nearby BLE devices and room
-presence. Sensor-equipped models also expose their proximity readings to Home Assistant.
-
-</div>
-<figure>
-<Image src={browser} alt="The browser overview with the device screen and status readings" />
-<figcaption>The device's own web interface.</figcaption>
-</figure>
-</div>
-
-## Interface gallery
-
-The [interface gallery](/use/gallery/) groups dashboards, apps, media, photo settings, saved alarms,
-home-alarm designs, calls, browser controls and Fleet. It includes clock faces, UI styles, themes,
-message layouts, timer layouts and audio visuals, with names and links to their guides.
-
-<div class="home-screenshots">
-<figure><Image src={dashboard} alt="The native clock and weather dashboard" /><figcaption>[Native dashboard](/use/dashboards/)</figcaption></figure>
-<figure><Image src={alarm} alt="Home-alarm keypad and zone status" /><figcaption>[Home alarm](/features/home-alarm/)</figcaption></figure>
-<figure><Image src={fleet} alt="Fleet management for mixed LANovo and EchoLocal devices" /><figcaption>[Fleet management](/start/integration/#fleet)</figcaption></figure>
-</div>
-
-## Hardware and installation
-
-| Display | Codename | Status |
+| Display | Codename | |
 |---|---|---|
-| Lenovo Smart Display 10 | **blueberry** | Supported |
-| Lenovo Smart Display 8 | **amber** | Supported and tested |
-| Lenovo Smart Display 7 | **ivy** | Supported |
-| JBL Link View | **opal** | Supported |
-| Lenovo ThinkSmart View | **penghu** | Supported; see [ThinkSmart View](/start/before/#thinksmart-view) |
-| Lenovo Smart Clock | **cube** | Supported; see [Smart Clock](/start/before/#smart-clock) |
-| Lenovo Smart Clock 2 | **helios** | Supported; see [Smart Clock 2](/start/before/#smart-clock-2) |
+| Lenovo Smart Display 10 | **blueberry** | |
+| Lenovo Smart Display 8 | **amber** | |
+| Lenovo Smart Display 7 | **ivy** | |
+| JBL Link View | **opal** | |
+| Lenovo ThinkSmart View | **penghu** | [Flashed differently](/start/before/#thinksmart-view) |
+| Lenovo Smart Clock | **cube** | [Unlock and install](/start/before/#smart-clock) |
+| Lenovo Smart Clock 2 | **helios** | [Unlock and install](/start/before/#smart-clock-2) |
 
-You need Home Assistant, a supported display and USB access. Unlocking and firmware preparation
-come before installing LANovo.
+[What each display can do →](/start/devices/)
 
-1. [Check the model and unlock requirements](/start/devices/).
+Have an Echo? See [EchoLocal](https://www.echolocal.link). The two work together.
+
+## Watch
+
+[YouTube](/features/apps/#youtube), [Twitch](/features/apps/#twitch), [Plex](/features/apps/#plex),
+[Jellyfin](/features/apps/#jellyfin), [Stremio](/features/apps/#stremio) and
+[IPTV](/features/apps/#iptv) run on the display itself. You can also
+[cast to it](/features/music/#chromecast) from your phone, mirror an iPhone, iPad or Mac with
+[AirPlay](/features/music/#airplay), or [send what's playing](/features/music/#cast-to-another-device)
+to a TV.
+
+<div class="shots">
+<Image src={video} alt="Big Buck Bunny playing full screen" />
+<Image src={youtube} alt="The YouTube app with search results for cooking" />
+</div>
+
+## Listen
+
+[Music Assistant](/features/music/#music-app) with its library, search and speaker groups,
+Chromecast, [Bluetooth](/features/music/#bluetooth-speaker) in both directions, internet radio, and a
+[sound machine](/features/music/#sound-machine) for the night.
+
+<Image src={player} alt="The player with cover art and the queue" class="screen-wide" />
+
+## Run the house
+
+[Lights](/use/dashboards/#lights-and-switches), cameras, [doorbells](/features/doorbell/) with two-way
+audio, [thermostats](/features/thermostat/) and the [alarm panel](/features/home-alarm/), all from Home
+Assistant. Put your own Home Assistant dashboard on the screen, or use a built-in one:
+[Native, Tessera or Rings](/use/dashboards/).
+
+<Image src={dashboard} alt="A Home Assistant dashboard on the display, with lights, climate, doors, the alarm, weather, music and a vacuum" class="screen-wide" />
+
+## Call another room
+
+[Video calls](/features/intercom/) between any two displays, Lenovo or Echo, over your own network. A
+Smart Clock has no camera, so it only shows the other side. Echo Dots are audio only. You can also
+[broadcast](/features/intercom/#broadcasts) to every room at once.
+
+<Image src={intercom} alt="The Intercom page, with a card for each room and buttons to call it with audio or video" class="screen-wide" />
+
+## Talk to it
+
+Say a [wake word](/features/voice/) and your own Assist pipeline answers. Run two assistants with
+different wake words, and let it [recognize who is speaking](/features/voice/#voice-match).
+
+[33 animated visuals](/use/visuals/) react while it listens, answers or plays music:
+
+<div class="shots three">
+<img src="/visuals/ink-in-water.webp" alt="The Ink in Water visual" width="640" height="400" loading="lazy" />
+<img src="/visuals/neon-sign.webp" alt="The Neon Sign visual" width="640" height="400" loading="lazy" />
+<img src="/visuals/orb.webp" alt="The Orb visual" width="640" height="400" loading="lazy" />
+</div>
+
+## And a lot more
+
+<div class="shots">
+<Image src={calendar} alt="The Calendar app showing a month" />
+<Image src={browser} alt="The display's own web page with a live view of its screen" />
+</div>
+
+- A family [calendar, shopping list, weather radar and recipes](/features/apps/) from Mealie
+- [Alarms that wake you with light](/features/messages/), and timers
+- Your [photos](/features/photos/) from Immich or Google Photos
+- [Clock faces](/use/gallery/#clock-faces), [styles and color themes](/use/styles/), and
+  [screen savers](/use/screen-saver/)
+- [Messages](/features/messages/) from your automations
+- The display's [camera](/features/camera/) in Home Assistant, Frigate or Blue Iris
+- A [Bluetooth proxy](/features/bluetooth/) for Home Assistant
+- [Every setting in a browser](/use/web/), with live control of the screen
+- The optional [EchoLocal integration](/start/integration/), for device cards, voices, wake words, and
+  settings copied between devices
+
+[See every screen, clock face and visual in the interface gallery →](/use/gallery/)
+
+New features land all the time. See the [latest release](https://github.com/ygelfand/LANovo/releases/latest).
+
+## Install it
+
+You need Home Assistant, one of the displays above and a USB cable. The display has to be unlocked
+first.
+
+1. [Check your display and its unlock guide](/start/devices/).
 2. [Prepare the display](/start/before/), then [install LANovo](/start/install/).
 3. [Connect it to Home Assistant](/start/home-assistant/).
 
-Updates and installation of older releases are available through Home Assistant, the display and
-the [control harness](/features/updates/).
+After that it [updates](/features/updates/) from Home Assistant or from the display.
 
 ## Source and community
 
 [Source and issues](https://github.com/ygelfand/LANovo) · [Releases](https://github.com/ygelfand/LANovo/releases) ·
 [Discord](https://discord.gg/efWnv89pg2)
 
-LANovo and [EchoLocal](https://www.echolocal.link) use the shared
-[libcountertop](https://github.com/ygelfand/libcountertop) library.
+LANovo and [EchoLocal](https://www.echolocal.link) are built on the same library,
+[libcountertop](https://github.com/ygelfand/libcountertop).

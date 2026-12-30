@@ -2,6 +2,7 @@ package mic
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -240,10 +241,8 @@ func (m *Mics) Run(ctx context.Context) error {
 		return fmt.Errorf("mic: not open")
 	}
 
-	go func() {
-		<-ctx.Done()
-		_ = m.Close()
-	}()
+	stop := context.AfterFunc(ctx, func() { _ = m.Close() })
+	defer stop()
 
 	bits := m.hw().bits()
 	frameBytes := Channels * bits / 8
@@ -251,7 +250,7 @@ func (m *Mics) Run(ctx context.Context) error {
 	var downL, downR Downsampler
 	spk := speaker.Get()
 	aligned := aec.Align{Rate: Rate, Pipeline: int64(spk.Pipeline().Seconds() * Rate)}
-	var read uint64
+	var read, overruns uint64
 	var warned bool
 	for {
 		if ctx.Err() != nil {
@@ -262,6 +261,12 @@ func (m *Mics) Run(ctx context.Context) error {
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil
+			}
+			if errors.Is(err, alsa.ErrOverrun) {
+				if overruns++; overruns == 1 || overruns%100 == 0 {
+					slog.Warn("capture overrun", "times", overruns)
+				}
+				continue
 			}
 			return fmt.Errorf("mic: reading: %w", err)
 		}

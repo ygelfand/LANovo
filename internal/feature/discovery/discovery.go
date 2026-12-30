@@ -58,10 +58,7 @@ func arbitrationPort() int {
 
 func ID() string { return strings.ToLower(strings.ReplaceAll(wifi.Get().MAC(), ":", "")) }
 func caps() []string {
-	c := []string{"audio", "sync"}
-	if board.Current().CameraWidth > 0 {
-		c = append(c, "video")
-	}
+	c := []string{"audio", "sync", "video"}
 	if config.Get().Call.Broadcasts {
 		c = append(c, broadcast.Cap, broadcast.LiveCap)
 	}

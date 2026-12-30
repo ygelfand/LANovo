@@ -1,5 +1,7 @@
 # LANovo
 
+**Custom Home Assistant firmware for Lenovo Smart Displays. No Google.**
+
 <a href="https://github.com/ygelfand/LANovo/stargazers"><img src="https://img.shields.io/github/stars/ygelfand/LANovo?style=for-the-badge&label=Stars&color=d6a102" alt="Stars"></a>
 <a href="https://github.com/ygelfand/LANovo/releases"><img src="https://img.shields.io/github/downloads/ygelfand/LANovo/total?style=for-the-badge&label=Downloads&color=e8604c" alt="Downloads"></a>
 <a href="https://github.com/ygelfand/LANovo/releases/latest"><img src="https://shields.io/github/v/release/ygelfand/LANovo?style=for-the-badge&color=5da3a6" alt="Version"></a>
@@ -8,164 +10,97 @@
 <a href="https://discord.gg/efWnv89pg2"><img src="https://img.shields.io/discord/1558296703294115912?style=for-the-badge&logo=discord&logoColor=fff&label=Discord&color=5865f2" alt="Join the community on Discord"></a>
 <a href="https://www.lanovo.link"><img src="https://img.shields.io/badge/Docs-www.lanovo.link-2f8cff?style=for-the-badge" alt="Documentation"></a>
 
-An open-source replacement for Google Assistant on Lenovo Smart Displays, JBL Link View and
-ThinkSmart View, with Home Assistant Assist, dashboards, apps, music and video calls.
-
-Uses the display's existing microphones, speakers, camera and sensors. Home Assistant discovers it
-through the ESPHome native API.
-
 <p align="center">
-  <a href="https://www.lanovo.link/use/visuals/"><img src="docs/public/visuals/lcars.webp" alt="Animated LCARS audio visual" width="230"></a>
-  <a href="https://www.lanovo.link/use/visuals/"><img src="docs/public/visuals/koi-pond.webp" alt="Animated koi pond audio visual" width="230"></a>
-  <a href="https://www.lanovo.link/use/visuals/"><img src="docs/public/visuals/synthwave.webp" alt="Animated Synthwave audio visual" width="230"></a>
+  <img src="assets/readme/family.jpg" alt="Lenovo, JBL and Echo devices on a desk, all running LANovo or EchoLocal" width="830">
 </p>
 
-|                                                 Nixie clock                                                  |                                                Hardware alarm panel                                                 |
-| :----------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/public/carousel/faces-20.png" alt="Nixie clock in the Amber theme, in landscape" width="350"> | <img src="docs/public/carousel/homealarm-6.webp" alt="Hardware alarm-panel design with rehearsal data" width="350"> |
+## Runs on
 
-|                                                Tessera in Neon                                                |                                                           Photos                                                           |
-| :-----------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/public/carousel/styles-7.png" alt="Landscape Tessera dashboard in the Neon style" width="350"> | <img src="docs/src/assets/screens/app-photos.webp" alt="Full-screen Photos app showing a Google Photos album" width="350"> |
+| Device                   | Codename  | OS                 |
+| ------------------------ | --------- | ------------------ |
+| Lenovo Smart Display 10  | blueberry | Android Things 8.x |
+| Lenovo Smart Display 8   | amber     | Android Things 8.x |
+| Lenovo Smart Display 7   | ivy       | Android Things 8.x |
+| JBL Link View            | opal      | Android Things 8.x |
+| Lenovo ThinkSmart View   | penghu    | Android 8.x        |
+| Lenovo Smart Clock Gen 1 | cube      | Android Things 8.x |
+| Lenovo Smart Clock 2     | helios    | Android 10         |
 
-[Interface gallery](https://www.lanovo.link/use/gallery/) · [Setup guide](https://www.lanovo.link/start/devices/) · [Releases](https://github.com/ygelfand/LANovo/releases)
+Have an Echo? See [EchoLocal](https://github.com/ygelfand/echolocal). The two work together.
 
-## Devices
+**[Install it](#installing)** · [Gallery](https://www.lanovo.link/use/gallery/) · [Documentation](https://www.lanovo.link)
 
-| Device                   | Codename  | OS                 | Status    |
-| ------------------------ | --------- | ------------------ | --------- |
-| Lenovo Smart Display 10  | blueberry | Android Things 8.x | Supported |
-| Lenovo Smart Display 8   | amber     | Android Things 8.x | Supported |
-| Lenovo Smart Display 7   | ivy       | Android Things 8.x | Supported |
-| JBL Link View            | opal      | Android Things 8.x | Supported |
-| Lenovo ThinkSmart View   | penghu    | Android 8.x        | Supported |
-| Lenovo Smart Clock Gen 1 | cube      | Android Things 8.x | Supported |
-| Lenovo Smart Clock 2     | helios    | Android 10         | Supported |
+## Watch
 
-## Additional devices supported by our sister project [EchoLocal](https://github.com/ygelfand/echolocal)
-
-| Device                   | Codename | OS          | Status       |
-| ------------------------ | -------- | ----------- | ------------ |
-| Echo Dot (2nd gen)       | biscuit  | Fire OS 6.x | Supported    |
-| Echo Dot (3rd gen, 2018) | donut    | Fire OS 6.x | Experimental |
-| Echo (2nd gen)           | radar    | Fire OS 6.x | Experimental |
-| Echo Show 5 (1st gen)    | checkers | Fire OS 6.x | Supported    |
-| Echo Show 5 (2nd gen)    | cronos   | Fire OS 6.x | Supported    |
-| Echo Show 8 (1st gen)    | crown    | Fire OS 6.x | Supported    |
-| Echo Show 8 (2nd gen)    | athena   | Fire OS 7.x | Supported    |
-
-## Features
-
-### Visuals
-
-33 audio visualizers, all GPU shaders at the screen's full resolution. Each one reacts to the
-microphone, to what's playing, or both. Run one full screen or two side by side, on the screen
-saver or for each voice assistant while it listens and answers. LCARS, HAL 9000,
-a lava lamp, rain on glass, light cycles, four Pip-Boys, studio VU meters and more.
-
-### Native dashboard
-
-A clock in one of 21 faces, photo wallpaper, weather, and tabs for Home Assistant lights, switches,
-cameras, doorbells and your alarm panel. Pick lights and switches by area, label or entity.
+YouTube, Twitch, Plex, Jellyfin, Stremio and IPTV run on the display itself. You can also cast to it
+from your phone, mirror an iPhone, iPad or Mac, or send what's playing to a TV.
 
 <p align="center">
-  <img src="assets/readme/home-lights.webp" alt="The Lights tab, with room cards" width="360">
+  <img src="assets/readme/video.webp" alt="Big Buck Bunny playing full screen" width="400">
+  <img src="docs/src/assets/screens/app-youtube.webp" alt="The YouTube app" width="400">
 </p>
 
-### Rings dashboard
+## Listen
 
-Your Home Assistant devices as rings: floors, rooms, device types and devices. Tap a ring to zoom
-in and a device to control it. Three looks (Wheel, Icicle, Burst), with filters by area, type and
-label.
+Music Assistant with its library, search and speaker groups, Chromecast, Bluetooth in both directions,
+internet radio, and a sound machine for the night.
 
 <p align="center">
-  <a href="https://www.lanovo.link/use/dashboards/#rings"><img src="docs/public/anim/rings-burst.webp" alt="The Rings dashboard in the Burst look, zooming into a floor and a room and opening a light's controls" width="640"></a>
+  <img src="docs/src/assets/screens/app-media-demo.webp" alt="The player with cover art and the queue" width="720">
 </p>
 
-### Tessera dashboards
+## Run the house
 
-Design pages in [Tessera](https://github.com/MaxGramser/homeassistant_espscreen) in Home Assistant.
-Choose LANovo's native renderer or embedded Tessera firmware; both use the same layouts.
-
-### Styles and themes
-
-Nine styles (Standard, Material You, Glass, E-ink, Metro, Terminal, Hi-fi, Neon, Skeuo) and eighteen
-color themes, applied to everything on the display, Tessera pages included.
-
-### Rotation
-
-The Smart Display 10, Smart Display 8 and ThinkSmart View rotate automatically. The
-dashboards, settings, camera and everything else turn with them.
+Lights, cameras, doorbells with two-way audio, thermostats and the alarm panel, all from Home
+Assistant. Put your own Home Assistant dashboard on the screen, or use a built-in one:
+[Native, Tessera or Rings](https://www.lanovo.link/use/dashboards/).
 
 <p align="center">
-  <img src="assets/readme/rotate.webp" alt="The same dashboard in landscape and in portrait" width="640">
+  <img src="assets/readme/ha-dashboard.webp" alt="A Home Assistant dashboard on the display, with lights, climate, doors, the alarm, weather, music and a vacuum" width="720">
 </p>
 
-### Voice
+## Call another room
 
-On-device wake words with [microWakeWord](https://github.com/kahrendt/microWakeWord) and
-[openWakeWord](https://github.com/dscripka/openWakeWord). Two assistants, each with its own wake
-word, Assist pipeline and visuals. "Stop" works without a wake word. Ask your assistant to call
-another device or send a broadcast.
-
-### Intercom
-
-Audio and video calls between LANovo displays and EchoLocal devices on your network, with
-auto-answer for the devices you choose. Call a display from a Home Assistant dashboard with the
-[integration](#the-optional-integration). Broadcast a voice message to every device at once, and keep
-devices outside your home out with a shared home key.
+Video calls between any two displays, Lenovo or Echo, over your own network. A Smart Clock has no
+camera, so it only shows the other side. Echo Dots are audio only. You can also broadcast to every
+room at once.
 
 <p align="center">
-  <img src="assets/readme/intercom.webp" alt="The Intercom directory listing displays and Echos on the network" width="420">
+  <img src="docs/src/assets/screens/intercom-rooms.webp" alt="The Intercom page, with a card for each room and buttons to call it with audio or video" width="720">
 </p>
 
-### Timers and messages
+## Talk to it
 
-Six timer styles. Messages from Home Assistant in four tones and four styles, each with its own
-chime, including custom sounds.
+Say a wake word and your own Assist pipeline answers. Run two assistants with different wake words, and
+let it recognize who is speaking.
+
+33 animated visuals react while it listens, answers or plays music:
 
 <p align="center">
-  <img src="docs/public/carousel/timers-3.png" alt="Dial timer in landscape" width="350">
-  <img src="docs/public/carousel/alerts-1.png" alt="Message card in landscape" width="350">
+  <a href="https://www.lanovo.link/use/visuals/"><img src="assets/readme/ink-in-water.webp" alt="The Ink in Water visual" width="265"></a>
+  <a href="https://www.lanovo.link/use/visuals/"><img src="assets/readme/neon-sign.webp" alt="The Neon Sign visual" width="265"></a>
+  <a href="https://www.lanovo.link/use/visuals/"><img src="assets/readme/orb.webp" alt="The Orb visual" width="265"></a>
 </p>
 
-### Audio
+## And a lot more
 
-- A Home Assistant `media_player` for announcements, TTS and radio
-- A Sendspin player for Music Assistant
-- A Bluetooth speaker
-- A Chromecast receiver that runs each app's own receiver page, with SponsorBlock for YouTube
-  (experimental)
+- A family calendar, shopping list, weather radar, and recipes from Mealie
+- Alarms that wake you with light, and timers
+- Your photos from Immich or Google Photos
+- 21 clock faces, nine styles and eighteen color themes
+- The display's camera in Home Assistant, Frigate or Blue Iris
+- A Bluetooth proxy for Home Assistant
+- Every setting in a browser, with live control of the screen
 
-### Camera
-
-An RTSP server on port 8554 with `main` and `sub` streams for Frigate, Blue Iris or similar, ONVIF
-discovery, and a snapshot camera in Home Assistant. The physical shutter stops the camera.
-
-### Also
-
-- Bluetooth proxy for Home Assistant
-- Proximity wake and adaptive brightness
-- Night mode: dim, dim to a clock, or screen off when the room is dark
-- Photos from Immich and Google Photos, as wallpaper, a screen saver or a full-screen app
-- Settings on the display or from Home Assistant, and config sync between displays
-- Updates from Home Assistant or from the display, stable or development channel, and earlier
-  versions to go back to
-- A PIN lock for the settings menu
-- Apps: Intercom, Cameras (live video and audio with the integration), Lights, Switches, Mirror,
-  Shopping list, Calendar, Radar, more coming
-
-### In a browser
-
-Every display serves its own web page over HTTPS: a live view of the screen, every setting with
-search, alarms, calls and broadcasts, and logs. Live screen control includes QR pairing and remote
-keyboard input; portable settings can be exported and imported. Behind it is an HTTP API for scripts. The
-certificate is self-signed, or comes from [Cert Warden](https://www.certwarden.com) if you run one.
-See [In a browser](https://www.lanovo.link/use/web/).
+New features land all the time. See the
+[latest release](https://github.com/ygelfand/LANovo/releases/latest).
 
 ## The optional integration
 
-Everything above works with stock Home Assistant. The
+Most of this works with stock Home Assistant. Voice match, the Music app, live video from Home
+Assistant cameras, and calls by voice or from a dashboard need the integration.
+
+The
 [EchoLocal integration](https://github.com/ygelfand/echolocal-ha) (HACS), shared with our sister
 project, adds a card for each display with its screen drawn live, a dashboard with every display
 and Echo, Fleet to compare settings across devices and copy them from one to the others, calls from

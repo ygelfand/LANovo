@@ -14,7 +14,6 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 	"github.com/ygelfand/libcountertop/pkg/voice"
 
-	"github.com/ygelfand/LANovo/internal/board"
 	"github.com/ygelfand/LANovo/internal/component"
 	"github.com/ygelfand/LANovo/internal/config"
 	"github.com/ygelfand/LANovo/internal/feature/activity"
@@ -36,7 +35,7 @@ type Actions struct{ reg shared.Registry }
 
 var get = sync.OnceValue(func() *Actions {
 	a := &Actions{}
-	a.reg.Add(call.Get().Action(call.Get().Peers, board.Current().CameraWidth > 0))
+	a.reg.Add(call.Get().Action(call.Get().Peers, call.Get().Video()))
 	a.reg.Add(broadcast.Get().Action())
 	a.reg.Add(alarm.Get().VoiceAction())
 	a.reg.Add(activity.Get().VoiceAction())
