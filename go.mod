@@ -9,8 +9,8 @@ require (
 	github.com/charmbracelet/colorprofile v0.4.3
 	github.com/go-gui-org/go-gui v0.100.0
 	github.com/spf13/cobra v1.10.2
-	github.com/ygelfand/go-esphome-device v0.0.24
-	github.com/ygelfand/libcountertop v0.1.1-0.20261230031743-cb8f6b5cba7a
+	github.com/ygelfand/go-esphome-device v0.0.25
+	github.com/ygelfand/libcountertop v0.1.1-0.20261230210853-5f23eeb42719
 	golang.org/x/exp/shiny v0.0.0-20260908205506-85c1c2202aba
 )
 

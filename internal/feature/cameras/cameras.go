@@ -26,13 +26,8 @@ import (
 const fetchWait = 15 * time.Second
 
 func init() {
-	component.Register(sharedcomponent.Network, Site)
 	component.Register(sharedcomponent.Device, func() *Cameras { return &Cameras{Get()} })
 }
-
-var Site = sync.OnceValue(func() *sharedha.Site {
-	return &sharedha.Site{Override: func() string { return config.Get().Cameras.URL }}
-})
 
 var Get = sync.OnceValue(func() *cameraview.Cameras {
 	c := cameraview.New(cameraview.Options{
@@ -41,9 +36,9 @@ var Get = sync.OnceValue(func() *cameraview.Cameras {
 		Streams:  homeassistant.Get(),
 		Speaker:  sound{},
 		Display:  display.Get(),
-		Site:     Site(),
+		Site:     homeassistant.Site(),
 		Settings: config.CamerasSection,
-		Client:   fetch.Client(fetchWait),
+		Client:   fetch.Exact(fetchWait),
 		Picker:   picker,
 		Tabs:     dashboard.Tabs(),
 	})

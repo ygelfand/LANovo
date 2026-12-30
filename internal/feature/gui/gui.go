@@ -204,7 +204,7 @@ var Get = sync.OnceValue(func() *screens.App {
 		Music:  musicassistant.BuildMusic(product.Get(), sendspin.ClientID),
 		Peers:  discovery.Get(),
 		Logo:   sharedsettings.Themed(lanovoui.Logo().Light, lanovoui.Logo().Dark),
-		Site:   cameras.Site().URL,
+		Site:   homeassistant.Site().URL,
 		Client: fetch.Client(musicapp.FetchTime),
 		Gate:   func(w *gogui.Window) gogui.View { return app.Gate(w) },
 		Redraw: func() { featureshell.Get().Redraw() },
