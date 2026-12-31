@@ -12,10 +12,13 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/agenda"
 	"github.com/ygelfand/libcountertop/pkg/display/airplayview"
 	"github.com/ygelfand/libcountertop/pkg/display/alarms"
+	"github.com/ygelfand/libcountertop/pkg/display/browserapp"
 	"github.com/ygelfand/libcountertop/pkg/display/callview"
 	"github.com/ygelfand/libcountertop/pkg/display/cameraview"
 	"github.com/ygelfand/libcountertop/pkg/display/dawnview"
 	"github.com/ygelfand/libcountertop/pkg/display/doorbellview"
+	"github.com/ygelfand/libcountertop/pkg/display/forecastview"
+	"github.com/ygelfand/libcountertop/pkg/display/geometry"
 	"github.com/ygelfand/libcountertop/pkg/display/homealarmview"
 	"github.com/ygelfand/libcountertop/pkg/display/iptvapp"
 	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
@@ -55,6 +58,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/apps"
 	"github.com/ygelfand/LANovo/internal/feature/assistant"
 	"github.com/ygelfand/LANovo/internal/feature/broadcast"
+	featurebrowser "github.com/ygelfand/LANovo/internal/feature/browser"
 	"github.com/ygelfand/LANovo/internal/feature/calendar"
 	"github.com/ygelfand/LANovo/internal/feature/call"
 	"github.com/ygelfand/LANovo/internal/feature/cameras"
@@ -267,6 +271,14 @@ var Get = sync.OnceValue(func() *screens.App {
 		Redraw:  func() { featureshell.Get().Redraw() },
 	})
 	apps.Get().Add(stremioApp.App())
+	browser := browserapp.New(browserapp.Options{
+		UI:      look,
+		Shell:   featureshell.Get(),
+		Browser: featurebrowser.Get(),
+		Apps:    apps.Get().Apps,
+		Redraw:  func() { featureshell.Get().Redraw() },
+	})
+	apps.Get().Add(browser.App())
 	yt := youTube(look)
 	apps.Get().Add(yt.App())
 	sky := radarview.New(radarview.Options{
@@ -282,6 +294,22 @@ var Get = sync.OnceValue(func() *screens.App {
 	})
 	apps.Get().Add(sky.App())
 	commands.Get().Listen(sky.Command())
+	outlook := forecastview.New(forecastview.Options{
+		UI:          look,
+		Shell:       featureshell.Get(),
+		GPU:         gpu.Get(),
+		Orientation: func() geometry.Orientation { return display.Get().Orientation() },
+		Weather:     weather.Get(),
+		Home:        homeassistant.Get().Home,
+		Visual:      config.VisualSection,
+		Clock24: func() bool {
+			return config.Get().Screen.Hours == schema.TwentyFourHour
+		},
+		Again:    func(w *gogui.Window, after time.Duration) { app.Again(w, after) },
+		Gate:     func(w *gogui.Window) gogui.View { return app.Gate(w) },
+		Settings: func() shell.View { return settings.WeatherPage() },
+	})
+	apps.Get().Add(outlook.App())
 	wake := alarms.New(alarms.Options{
 		Shell:  featureshell.Get(),
 		Alarms: alarm.Get(),
@@ -374,17 +402,19 @@ var Get = sync.OnceValue(func() *screens.App {
 		Alarms:    alarm.Get(),
 		OpenRadar: sky.Open,
 
-		WeatherEntities: func() shell.View { return settings.WeatherEntities() },
-		Todo:            todo.Get().Todo,
-		Calendar:        calendar.Get().Calendar,
-		CamerasPage:     func() shell.View { return cameras.Get().Page() },
-		DoorbellPage:    func() shell.View { return doorbell.View().Page() },
-		HomeAlarmPage:   func() shell.View { return alarmPanel.Page() },
-		ThermostatPage:  func() shell.View { return climate.Page() },
-		YouTubeTVPage:   func() shell.View { return tv.Page() },
-		Player:          media.Get(),
-		PlayerPage:      media.Page,
-		Music:           music.OpenHere,
+		OpenForecast: outlook.Open,
+
+		WeatherPage:    func() shell.View { return settings.WeatherPage() },
+		Todo:           todo.Get().Todo,
+		Calendar:       calendar.Get().Calendar,
+		CamerasPage:    func() shell.View { return cameras.Get().Page() },
+		DoorbellPage:   func() shell.View { return doorbell.View().Page() },
+		HomeAlarmPage:  func() shell.View { return alarmPanel.Page() },
+		ThermostatPage: func() shell.View { return climate.Page() },
+		YouTubeTVPage:  func() shell.View { return tv.Page() },
+		Player:         media.Get(),
+		PlayerPage:     media.Page,
+		Music:          music.OpenHere,
 		BluetoothSources: func() shell.View {
 			return sharedsettings.BluetoothSourcesPage(a2dp.Get(), featureshell.Get())
 		},
@@ -441,8 +471,10 @@ var Get = sync.OnceValue(func() *screens.App {
 			twitchApp.Screen,
 			iptvApp.Screen,
 			stremioApp.Screen,
+			browser.Screen,
 			yt.Screen,
 			sky.Screen,
+			outlook.Screen,
 			cameras.Get().Screen,
 			doorbell.View().Screen,
 			photosApp.Screen,

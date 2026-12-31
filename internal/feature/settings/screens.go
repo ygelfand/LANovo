@@ -4,6 +4,7 @@ import (
 	gogui "github.com/go-gui-org/go-gui/gui"
 
 	sharedvolume "github.com/ygelfand/libcountertop/pkg/audio/volume"
+	"github.com/ygelfand/libcountertop/pkg/display/browserapp"
 	"github.com/ygelfand/libcountertop/pkg/display/iptvapp"
 	"github.com/ygelfand/libcountertop/pkg/display/jellyfinapp"
 	"github.com/ygelfand/libcountertop/pkg/display/plexapp"
@@ -19,6 +20,7 @@ import (
 	"github.com/ygelfand/LANovo/internal/feature/a2dp"
 	"github.com/ygelfand/LANovo/internal/feature/airplay"
 	"github.com/ygelfand/LANovo/internal/feature/bluetooth"
+	"github.com/ygelfand/LANovo/internal/feature/browser"
 	"github.com/ygelfand/LANovo/internal/feature/certs"
 	"github.com/ygelfand/LANovo/internal/feature/chromecast"
 	"github.com/ygelfand/LANovo/internal/feature/dhcp"
@@ -196,6 +198,12 @@ func featuresPage() *sharedshell.Page {
 				Key: "features.stremio",
 				Page: func() sharedshell.View {
 					return stremioapp.SettingsPage(stremio.Get(), shell.Get())
+				},
+			},
+			{
+				Key: "features.browser",
+				Page: func() sharedshell.View {
+					return browserapp.SettingsPage(browser.Get(), shell.Get())
 				},
 			},
 			{

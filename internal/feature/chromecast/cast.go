@@ -79,6 +79,8 @@ var host = sync.OnceValue(func() *engine.Host {
 		WatchZone: clock.Get().WatchZone,
 		Tuning:    Tuning(),
 		Driver:    engine.FindDriver(),
+		Sound:     speaker.Get().Lane(config.StreamMedia),
+		Rate:      speaker.Rate,
 	})
 })
 

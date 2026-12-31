@@ -59,6 +59,7 @@ func TestSavedKeysKeepTheirLayout(t *testing.T) {
 		"sendspin",
 		"speaker",
 		"stremio",
+		"browser",
 		"thermostat",
 		"time",
 		"update",
